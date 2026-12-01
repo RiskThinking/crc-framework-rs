@@ -63,3 +63,60 @@ fn scientific_admission_agrees_with_python() {
         );
     }
 }
+
+#[test]
+fn numerical_values_read_as_distributions() {
+    use crc_framework_core::Distribution;
+    let cases: Value = serde_json::from_str(FIXTURES).unwrap();
+    let levels: Vec<f64> = (1..1000).map(|i| f64::from(i) / 1000.0).collect();
+    for case in cases["accepted"].as_array().unwrap() {
+        let numerical = Numerical::from_value(case["document"].clone()).unwrap();
+        let law: &dyn Distribution = &numerical;
+        let (low, high) = law.probability_support();
+        if numerical.is_distribution() {
+            assert_eq!((low, high), (0.0, 1.0), "{}", case["name"]);
+        }
+        for &p in levels.iter().filter(|p| (low..=high).contains(*p)) {
+            let x = law.ppf(p).unwrap();
+            assert_eq!(x.to_bits(), numerical.quantile(p).unwrap().to_bits());
+            if !x.is_finite() {
+                continue;
+            }
+            // The quantile at p is where the cdf first reaches p.
+            let (at, below) = (law.cdf(x), law.cdf_below(x));
+            assert!(
+                below <= p + 1e-9 && p <= at + 1e-9,
+                "{}: p {p} x {x} cdf [{below}, {at}]",
+                case["name"]
+            );
+            assert!(
+                (law.probability_atom(x) - (at - below)).abs() <= 1e-9
+                    || !numerical.is_distribution()
+            );
+        }
+        if !numerical.is_distribution() {
+            let outside = law.ppf(low).unwrap() - 1.0;
+            if outside < law.ppf(low).unwrap() {
+                assert!(law.cdf(outside).is_nan(), "{}", case["name"]);
+            }
+        }
+    }
+}
+
+#[test]
+fn discrete_counts_read_as_distributions() {
+    use crc_framework_core::Distribution;
+    use crc_framework_core::metrics::calculate_statistics;
+    let numerical = Numerical::from_json(
+        r#"{"schema_version":"1.0","object":"distribution","kind":"discrete","values":[358.0,365.0],"probabilities":[0.12,0.88]}"#,
+    )
+    .unwrap();
+    assert_eq!(numerical.cdf(358.0), 0.12);
+    assert_eq!(numerical.cdf_below(358.0), 0.0);
+    assert_eq!(numerical.cdf(360.0), 0.12);
+    assert_eq!(numerical.probability_atom(365.0), 0.88);
+    assert_eq!(numerical.ppf(0.12).unwrap(), 358.0);
+    assert_eq!(numerical.ppf(0.13).unwrap(), 365.0);
+    let statistics = calculate_statistics(&numerical).unwrap();
+    assert_eq!((statistics.minimum, statistics.maximum), (358.0, 365.0));
+}
