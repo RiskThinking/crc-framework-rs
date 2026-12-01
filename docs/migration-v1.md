@@ -182,6 +182,8 @@ automatic family selection: list the candidates you want to compare.
 | `quality_metrics(...)` | Read `fit.diagnostic` |
 | Fit failure exception | `FitError`, with `.record` listing every attempt |
 
+Since 1.2, `HurdleQuantileFit(atom_probability=None)` reads the atom from the knots at `atom_location`, so one specification fits curves with and without a run of zeros.
+
 Maximum likelihood (`SampleEstimator.MAXIMUM_LIKELIHOOD`) is the default sample
 estimator. If you relied on an estimator falling back silently, declare the
 fallback with `SampleFit(..., fallbacks=(SampleFit(...),))`.
