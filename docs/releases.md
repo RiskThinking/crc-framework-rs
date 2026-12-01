@@ -2,6 +2,22 @@
 
 [Documentation index](README.md) · [Project README](../README.md)
 
+## 1.3.0a1
+
+Prerelease of 1.3.0 that adds insured annual losses. Install it with
+`python -m pip install --upgrade --pre crc-framework` or
+`npm install @climateriskcommons/crc-framework@alpha`. Interfaces may still
+change before 1.3.0; full notes come with 1.3.0.
+
+- `PolicyTerms` and `InsuredInterest` describe primary insurance terms, and
+  `summarize_annual_losses` reports annual loss levels and exceedance for an
+  insured portfolio. [Summarize insured annual losses](python.md#summarize-insured-annual-losses)
+- `simulate_annual_losses` simulates annual insured losses for one peril with
+  `AnnualLossSpec`, and `simulate_separate_peril_losses` combines perils that
+  are insured separately under a `PerilDependence`.
+- The new `annual-loss` format `1.0` records these results. Other formats keep
+  their versions.
+
 ## 1.2.0
 
 Fitting large quantile tables is many times faster, and Rust code reads every
@@ -111,7 +127,7 @@ and the [JavaScript guide](javascript.md) for runnable workflows. To upgrade exi
 The package and artifact versions are declared in
 [`release.json`](../python/crc_framework/contracts/api/release.json). The
 framework Python package, Rust workspace, WASM package, and generated JavaScript
-package use `1.2.0`. Each
+package use `1.3.0-alpha.1` (Python `1.3.0a1`), a prerelease of 1.3.0. Each
 artifact format has its own version in that ledger.
 Changing a package version does not automatically increment every format.
 
@@ -167,9 +183,9 @@ contracts, and WebAssembly package.
 
 | Destination | Version | Release behavior |
 | --- | --- | --- |
-| Rust workspace | `1.2.0` | Versioned source; no crates.io publishing workflow is configured |
-| PyPI `crc-framework` | `1.2.0` | `release.yaml` builds wheels and an sdist, attaches assets, and publishes to PyPI |
-| npm `@climateriskcommons/crc-framework` | `1.2.0` (`latest` dist-tag) | `npm.yaml` publishes the tested generated package |
+| Rust workspace | `1.3.0-alpha.1` | Versioned source; no crates.io publishing workflow is configured |
+| PyPI `crc-framework` | `1.3.0a1` | `release.yaml` builds wheels and an sdist, attaches assets, and publishes to PyPI |
+| npm `@climateriskcommons/crc-framework` | `1.3.0-alpha.1` (`alpha` dist-tag) | `npm.yaml` publishes the tested generated package |
 
 Use `v` plus the exact Cargo version for the tag. Cargo `1.0.0-alpha.1` maps to
 Python `1.0.0a1`; the Python spelling is an output conversion, not another version
