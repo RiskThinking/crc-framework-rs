@@ -803,7 +803,7 @@ def _model_science(model: BuiltinImpact) -> _ModelScience:
     Binding is exact equality, so data must declare the same event threshold,
     counting or accumulation duration and wind averaging. Per-cell thresholds
     for frost days, freeze-thaw cycles and rx1day are return levels of the
-    1985–2024 historic baseline; they are model data, not input facts.
+    1984–2023 historic ensemble; they are model data, not input facts.
     """
     if model in (
         BuiltinImpact.INUNDATION,
