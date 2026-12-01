@@ -2,66 +2,55 @@
 
 [Documentation index](README.md) · [Project README](../README.md)
 
-## 1.2.0a5
+## 1.2.0
 
-Fifth prerelease of 1.2.0, with no Python interface or format changes. In
-Rust, `Numerical` implements `Distribution`, so code written against the trait
-(`calculate_statistics`, `generate_microscores`, CDF queries) reads every
-canonical value directly, including discrete counts. Quantile evidence keeps
-its knots' probability interval as its support, and its `cdf` is NaN outside
-the knots' values.
-
-## 1.2.0a4
-
-Fourth prerelease of 1.2.0, with no interface or format changes. Python
-bookkeeping around native quantile fits is lighter: weights are normalized
-with NumPy, fit records reuse the documents of their candidate
-specifications, and lists of floats are type-checked in C. A twelve-candidate
-selection on real 201-knot curves runs 12% faster, with identical results.
-
-## 1.2.0a3
-
-Third prerelease of 1.2.0, with no interface or format changes. Gumbel and
-generalized Pareto hurdle tails each search a single parameter, and that
-search now runs to full precision. On exact tails they again fit at least as
-closely as in 1.2.0a1.
-
-## 1.2.0a2
-
-Second prerelease of 1.2.0. Install it the same way as 1.2.0a1. Interfaces and
-formats are unchanged from 1.2.0a1.
-
-- Hurdle tails are fitted by variable projection. For each trial shape and
-  truncation point the scale and location are solved exactly, so a 999-knot
-  GEV hurdle fit takes 5.7 ms instead of 197 ms. On real quantile tables no
-  fit is worse than before, and many fit more closely.
-- Fits under `FitBounds(maximum_value=...)` keep the support at or below the
-  maximum exactly, in the same profile, instead of falling back to a general
-  search.
-
-## 1.2.0a1
-
-Prerelease of 1.2.0 for fitting large quantile tables. Install it with
-`python -m pip install --upgrade --pre crc-framework` or
-`npm install @climateriskcommons/crc-framework@alpha`. Full notes come with
-1.2.0.
+Fitting large quantile tables is many times faster, and Rust code reads every
+canonical numerical value through the `Distribution` trait. Install with
+`python -m pip install --upgrade crc-framework` or
+`npm install @climateriskcommons/crc-framework`. crc-sdk 1.2.0 requires this
+release.
 
 - Quantile fits without a hurdle find the least-squares optimum directly: for
   each trial shape the location and scale are solved exactly, so only the shape
   is searched. On 999-knot curves, GEV fits take 1.1 ms instead of 21 ms and
-  Gumbel fits 0.12 ms instead of 1.4 ms, at the same optimum. Skew-normal fits,
-  hurdle tails and fits whose optimum violates their constraints search as
-  before.
+  Gumbel fits 0.12 ms instead of 1.4 ms. Skew-normal fits and fits whose
+  optimum violates their constraints search as before.
+- Hurdle tails are fitted the same way, for each trial shape and truncation
+  point, so a 999-knot GEV hurdle fit takes 5.7 ms instead of 197 ms. Gumbel
+  and generalized Pareto tails search their single parameter to full
+  precision. Fits under `FitBounds(maximum_value=...)` keep the support at or
+  below the maximum exactly.
 - `HurdleQuantileFit(atom_probability=None)` reads the point mass from the
   evidence: the largest probability among the knots at `atom_location`, which
   stays an explicit value with default `0`. It needs at least two knots there,
   so one specification can fit curves with and without a run of zeros inside a
   `ModelSelection`.
+- Python bookkeeping around native fits is lighter. A twelve-candidate
+  selection on real 201-knot curves runs 12% faster.
+- In Rust, `Numerical` implements `Distribution`, so code written against the
+  trait (`calculate_statistics`, `generate_microscores`, CDF queries) reads
+  every canonical value directly, including discrete counts. Quantile evidence
+  keeps its knots' probability interval as its support, and its `cdf` is NaN
+  outside the knots' values.
 
-The fitting format moves to `1.1`, which allows a null `atom_probability`.
-Every 1.0 fitting document is a valid 1.1 document, and documents that do not
-use the inferred atom still read with 1.0 readers. Dataset, taxonomy and other
-formats keep their versions.
+### Upgrading from 1.1
+
+- **Changes that alter results:** fitted parameters can move toward the true
+  least-squares optimum, so they may differ slightly from 1.1 for the same
+  evidence. On the real quantile tables tested, no fit is further from the
+  evidence than before, and many are closer.
+- **Formats:** the fitting format moves to `1.1`, which allows a null
+  `atom_probability`. Every 1.0 fitting document is a valid 1.1 document, and
+  documents that do not use the inferred atom still read with 1.0 readers.
+  Numerical, dataset, taxonomy and other formats keep their versions.
+- **JavaScript:** `DocumentSchema.FITTING_RECORD` and
+  `DocumentSchema.FITTING_SPECIFICATION` name fitting 1.1. Code that compares
+  these URLs with stored documents should accept 1.0 and 1.1.
+- **Documentation correction:** the built-in frost-day, freeze-thaw and
+  maximum daily precipitation thresholds are return levels of a 1984–2023
+  historic ensemble, not of 1985–2024 as the 1.1.0 notes said. The thresholds
+  and model behaviour are unchanged. Cyclone damage applies RiskThinking's own
+  impact function to 10-minute sustained STORM winds, as in 1.1.
 
 ## 1.1.0
 
@@ -122,7 +111,7 @@ and the [JavaScript guide](javascript.md) for runnable workflows. To upgrade exi
 The package and artifact versions are declared in
 [`release.json`](../python/crc_framework/contracts/api/release.json). The
 framework Python package, Rust workspace, WASM package, and generated JavaScript
-package use `1.2.0-alpha.4` (Python `1.2.0a4`), a prerelease of 1.2.0. Each
+package use `1.2.0`. Each
 artifact format has its own version in that ledger.
 Changing a package version does not automatically increment every format.
 
@@ -178,9 +167,9 @@ contracts, and WebAssembly package.
 
 | Destination | Version | Release behavior |
 | --- | --- | --- |
-| Rust workspace | `1.2.0-alpha.4` | Versioned source; no crates.io publishing workflow is configured |
-| PyPI `crc-framework` | `1.2.0a4` | `release.yaml` builds wheels and an sdist, attaches assets, and publishes to PyPI |
-| npm `@climateriskcommons/crc-framework` | `1.2.0-alpha.4` (`alpha` dist-tag) | `npm.yaml` publishes the tested generated package |
+| Rust workspace | `1.2.0` | Versioned source; no crates.io publishing workflow is configured |
+| PyPI `crc-framework` | `1.2.0` | `release.yaml` builds wheels and an sdist, attaches assets, and publishes to PyPI |
+| npm `@climateriskcommons/crc-framework` | `1.2.0` (`latest` dist-tag) | `npm.yaml` publishes the tested generated package |
 
 Use `v` plus the exact Cargo version for the tag. Cargo `1.0.0-alpha.1` maps to
 Python `1.0.0a1`; the Python spelling is an output conversion, not another version
