@@ -9,8 +9,8 @@ use crate::impact::{
 };
 use crate::numerical::{
     IntegralMoment, NumericalLaw, ProbabilitySegment, compensated, condition_segments,
-    linear_interpolate, segment_cvar, segment_integral, segment_inverse_survival,
-    segment_probability, segment_quantile,
+    interval_fraction, linear_interpolate, segment_cvar, segment_integral,
+    segment_inverse_survival, segment_probability, segment_quantile,
 };
 use crate::{
     DiscreteDistribution, HistogramExposure, HurdleDistribution, ImpactDefinition,
@@ -1079,6 +1079,87 @@ impl Numerical {
         }
         Ok(())
     }
+}
+
+/// A numerical value as a [`crate::Distribution`], so code written against the trait (metrics,
+/// microscores, CDF queries) reads every canonical curve without converting it. Queries evaluate
+/// the compiled law in place and allocate nothing.
+///
+/// Quantile evidence covers only its knots: its probability support is that interval, and
+/// `cdf` is NaN at values outside the knots' range, as its quantiles fail outside it.
+impl crate::Distribution for Numerical {
+    fn cdf(&self, x: f64) -> f64 {
+        match &self.compiled {
+            Compiled::Law(law) => law.cdf(x, true),
+            Compiled::Curve {
+                probabilities,
+                values,
+            } => curve_cdf(probabilities, values, x, true),
+            _ => self
+                .log_exceedance(x, false)
+                .map_or(f64::NAN, |log| -log.exp_m1()),
+        }
+    }
+
+    fn cdf_below(&self, x: f64) -> f64 {
+        match &self.compiled {
+            Compiled::Law(law) => law.cdf(x, false),
+            Compiled::Curve {
+                probabilities,
+                values,
+            } => curve_cdf(probabilities, values, x, false),
+            _ => self
+                .log_exceedance(x, true)
+                .map_or(f64::NAN, |log| -log.exp_m1()),
+        }
+    }
+
+    fn ppf(&self, probability: f64) -> Result<f64> {
+        self.quantile(probability)
+    }
+
+    fn probability_support(&self) -> (f64, f64) {
+        match &self.compiled {
+            Compiled::Curve { probabilities, .. } => {
+                (probabilities[0], probabilities[probabilities.len() - 1])
+            }
+            _ => (0.0, 1.0),
+        }
+    }
+
+    fn probability_atom(&self, x: f64) -> f64 {
+        match &self.compiled {
+            Compiled::Law(law) => law.mass(x),
+            Compiled::Curve { .. } => 0.0,
+            _ => (self.cdf(x) - self.cdf_below(x)).max(0.0),
+        }
+    }
+}
+
+/// `P(X <= x)` (or `P(X < x)`) read from quantile knots, interpolated linearly in probability
+/// between them; NaN outside the knots' values, where the evidence says nothing.
+fn curve_cdf(probabilities: &[f64], values: &[f64], x: f64, inclusive: bool) -> f64 {
+    let n = values.len();
+    if !(values[0] <= x && x <= values[n - 1]) {
+        return f64::NAN;
+    }
+    // Knots at exactly x: the largest probability for P(X <= x), the smallest for P(X < x).
+    let first = values.partition_point(|v| *v < x);
+    let last = values.partition_point(|v| *v <= x);
+    if first < last {
+        return if inclusive {
+            probabilities[last - 1]
+        } else {
+            probabilities[first]
+        };
+    }
+    let (lower, upper) = (first - 1, first);
+    let (a, b) = (values[lower], values[upper]);
+    linear_interpolate(
+        probabilities[lower],
+        probabilities[upper],
+        interval_fraction(a, b, a, x),
+    )
 }
 
 fn validate_knots(q: &[f64], x: &[f64]) -> Result<()> {
