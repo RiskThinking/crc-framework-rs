@@ -2,6 +2,15 @@
 
 [Documentation index](README.md) · [Project README](../README.md)
 
+## 1.2.0a5
+
+Fifth prerelease of 1.2.0, with no Python interface or format changes. In
+Rust, `Numerical` implements `Distribution`, so code written against the trait
+(`calculate_statistics`, `generate_microscores`, CDF queries) reads every
+canonical value directly, including discrete counts. Quantile evidence keeps
+its knots' probability interval as its support, and its `cdf` is NaN outside
+the knots' values.
+
 ## 1.2.0a4
 
 Fourth prerelease of 1.2.0, with no interface or format changes. Python
