@@ -2066,6 +2066,71 @@ fn skew_normal_quantile(q: f64, alpha: f64) -> f64 {
     }
 }
 
+/// Standard skew-normal quantiles of `probabilities`, refining the starting
+/// values already in `quantiles` (non-finite entries start from zero).
+///
+/// Each quantile is a safeguarded Newton solve of the log cdf of the nearer
+/// tail, which is concave because the density is log-concave. A start close to
+/// the root, such as the quantile for a nearby shape, converges in a few
+/// steps. A solve that does not converge falls back to exact bisection.
+pub(crate) fn skew_normal_quantiles(alpha: f64, probabilities: &[f64], quantiles: &mut [f64]) {
+    for (quantile, &q) in quantiles.iter_mut().zip(probabilities) {
+        let start = if quantile.is_finite() { *quantile } else { 0.0 };
+        *quantile = if q > 0.0 && q < 1.0 {
+            if q > 0.5 {
+                skew_normal_newton_tail((-q).ln_1p(), -alpha, -start).map(|z| -z)
+            } else {
+                skew_normal_newton_tail(q.ln(), alpha, start)
+            }
+            .unwrap_or_else(|| skew_normal_quantile(q, alpha))
+        } else {
+            skew_normal_quantile(q, alpha)
+        };
+    }
+}
+
+/// Solve `ln F(z; alpha) = logarithm` by Newton steps kept inside a bracket.
+fn skew_normal_newton_tail(logarithm: f64, alpha: f64, start: f64) -> Option<f64> {
+    const LOG_TWO_OVER_SQRT_TWO_PI: f64 = -0.225_791_352_644_727_4; // ln(2 / sqrt(2π))
+    let (mut lower, mut upper) = (f64::NEG_INFINITY, f64::INFINITY);
+    let mut z = start;
+    for _ in 0..60 {
+        let residual = skew_normal_log_cdf(z, alpha) - logarithm;
+        if !residual.is_finite() {
+            return None;
+        }
+        if residual > 0.0 {
+            upper = z;
+        } else if residual < 0.0 {
+            lower = z;
+        } else {
+            return Some(z);
+        }
+        let log_density = LOG_TWO_OVER_SQRT_TWO_PI - 0.5 * z * z
+            + reference_curve_fitting::log_standard_normal_cdf(alpha * z);
+        let slope = (log_density - (residual + logarithm)).exp();
+        let newton = z - residual / slope;
+        if newton.is_finite() && newton > lower && newton < upper {
+            // The target is at most ln(1/2), so a small residual means z is
+            // near the root, where Newton converges quadratically: this step
+            // is accurate to rounding. Far out in a suppressed tail the steps
+            // are short while the residual is still large.
+            if residual.abs() < 1.0e-9 {
+                return Some(newton);
+            }
+            z = newton;
+        } else {
+            z = match (lower.is_finite(), upper.is_finite()) {
+                (true, true) => lower.midpoint(upper),
+                (true, false) => lower + (1.0 + lower.abs()),
+                (false, true) => upper - (1.0 + upper.abs()),
+                (false, false) => return None,
+            };
+        }
+    }
+    None
+}
+
 fn skew_normal_inverse_log_tail(logarithm: f64, alpha: f64) -> f64 {
     invert_skew_normal_cdf(|z| skew_normal_log_cdf(z, alpha), logarithm)
 }
@@ -2557,6 +2622,25 @@ mod tests {
         let statistics = crate::metrics::calculate_statistics(&hurdle).unwrap();
         assert_eq!(statistics.minimum, 0.0);
         assert!(statistics.mean > 0.0);
+    }
+
+    #[test]
+    fn warm_started_skew_normal_quantiles_match_bisection() {
+        let probabilities: Vec<f64> = (1..=999).map(|index| index as f64 / 1000.0).collect();
+        let mut quantiles = vec![f64::NAN; probabilities.len()];
+        // Far jumps between extreme shapes, then the small steps of a search.
+        let mut shapes = vec![-50.0, 50.0, -5.0, 0.0, 20.0, -1.0];
+        shapes.extend((0..=200).map(|index| -50.0 + 0.5 * index as f64));
+        for alpha in shapes {
+            skew_normal_quantiles(alpha, &probabilities, &mut quantiles);
+            for (&q, &z) in probabilities.iter().zip(&quantiles) {
+                let exact = skew_normal_quantile(q, alpha);
+                assert!(
+                    (z - exact).abs() <= 1.0e-13 * (1.0 + exact.abs()),
+                    "alpha {alpha}, q {q}: {z} vs {exact}"
+                );
+            }
+        }
     }
 
     fn tail_test_distributions() -> Vec<FittedDistribution> {
