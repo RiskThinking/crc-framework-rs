@@ -733,8 +733,14 @@ fn profile_grid(kind: DistributionKind) -> Option<(f64, f64, fn(f64) -> f64)> {
         DistributionKind::WeibullMin | DistributionKind::WeibullMax => {
             Some((0.05_f64.ln(), 50.0_f64.ln(), f64::exp))
         }
-        // The skew-normal quantile has no closed form, and Gumbel has no shape.
-        DistributionKind::SkewNorm | DistributionKind::GumbelR | DistributionKind::GumbelL => None,
+        // The skew-normal shape moves in delta = alpha / sqrt(1 + alpha^2),
+        // in which the law changes evenly; |alpha| <= 50 as in the simplex.
+        DistributionKind::SkewNorm => {
+            let limit = 50.0 / 50.0_f64.hypot(1.0);
+            Some((-limit, limit, |delta| delta / (1.0 - delta * delta).sqrt()))
+        }
+        // Gumbel has no shape.
+        DistributionKind::GumbelR | DistributionKind::GumbelL => None,
     }
 }
 
@@ -783,6 +789,13 @@ fn profile_quantile_points(
                         -(c * log_t).exp_m1() / c
                     };
                 }
+                &standardized
+            }
+            (None, Some(alpha)) if kind == DistributionKind::SkewNorm => {
+                // The skew-normal quantile has no closed form. Successive
+                // trial shapes are close, so each solve starts from the
+                // previous shape's quantiles.
+                crate::distribution::skew_normal_quantiles(alpha, probabilities, &mut standardized);
                 &standardized
             }
             (None, shape) => {
@@ -841,9 +854,6 @@ fn profile_quantile_points(
     };
 
     let Some((low, high, shape_of)) = profile_grid(kind) else {
-        if kind == DistributionKind::SkewNorm {
-            return None;
-        }
         gumbel_basis = probabilities
             .iter()
             .map(|&q| standardized_quantile(kind, 0.0, q))
