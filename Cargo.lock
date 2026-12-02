@@ -144,7 +144,7 @@ dependencies = [
 
 [[package]]
 name = "crc-framework-core"
-version = "1.3.0-alpha.3"
+version = "1.3.0-alpha.4"
 dependencies = [
  "geo",
  "getrandom 0.2.17",
@@ -166,7 +166,7 @@ dependencies = [
 
 [[package]]
 name = "crc-framework-rs"
-version = "1.3.0-alpha.3"
+version = "1.3.0-alpha.4"
 dependencies = [
  "crc-framework-core",
  "h3o",
@@ -175,7 +175,7 @@ dependencies = [
 
 [[package]]
 name = "crc-framework-wasm"
-version = "1.3.0-alpha.3"
+version = "1.3.0-alpha.4"
 dependencies = [
  "crc-framework-core",
  "js-sys",
