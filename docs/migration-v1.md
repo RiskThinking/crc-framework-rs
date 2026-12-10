@@ -434,6 +434,27 @@ The 1.0 numbers are twice the 0.6 numbers here, because two factors are now
 summed rather than averaged. To reproduce the 0.x weighted average, multiply
 each `upper_impact` by `weight / total_weight` before calling `compute_risk`.
 
+### Rust: crate-root risk functions
+
+Through 1.3.0a4 the crate root of `crc-framework-core` still exported the 0.x
+aggregation: `compute_risk`, `compute_spanning_set`, `RiskResult`,
+`RiskAttribution` and `SpanningBranch`. That `compute_risk` averaged factor
+impacts by `weight`, or by `1/n` when no weights were given. These exports are
+removed. Use `crc_framework_core::rank`, which sums impacts like Python's
+`compute_risk`.
+
+| Crate root (0.x) | `crc_framework_core::rank` |
+| --- | --- |
+| `compute_risk(&[metrics::BinaryOutcome], levels, max_branches)` | `rank::compute_risk(&[rank::BinaryOutcome], levels, max_branches)` |
+| `BinaryOutcome { factor, downside_probability: p, downside_impact: x, upside_probability: 1.0 - p, upside_impact: 0.0, weight }` | `rank::BinaryOutcome { id, lower_rank_mass: 1.0 - p, lower_impact: 0.0, upper_rank_mass: p, upper_impact: x }` |
+| `RiskResult.levels[i].var`, `.cvar` | `rank::RiskResult.levels[i].value_at_risk`, `.conditional_value_at_risk` |
+| `RiskAttribution { factor, var_impact, cvar_impact }` | `rank::RiskAttribution { id, value_at_risk, conditional_value_at_risk }` |
+| `compute_spanning_set` | No replacement; `rank::compute_risk` enumerates branches internally |
+
+To keep the old weighted average, multiply each `upper_impact` (and
+`lower_impact`, if nonzero) by `weight / total_weight` before calling
+`rank::compute_risk`.
+
 ## Geography
 
 `lookup_continent`, `lookup_ipcc_region`, and `lookup_geography` accept only

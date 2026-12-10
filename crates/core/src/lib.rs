@@ -31,4 +31,3 @@ pub use metrics::{
     BinaryOutcome, DistributionStatistics, Microscore, MicroscoreSuite, ScenarioMetadata,
     generate_microscores,
 };
-pub use risk::{RiskAttribution, RiskResult, SpanningBranch, compute_risk, compute_spanning_set};
