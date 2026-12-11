@@ -451,9 +451,69 @@ removed. Use `crc_framework_core::rank`, which sums impacts like Python's
 | `RiskAttribution { factor, var_impact, cvar_impact }` | `rank::RiskAttribution { id, value_at_risk, conditional_value_at_risk }` |
 | `compute_spanning_set` | No replacement; `rank::compute_risk` enumerates branches internally |
 
-To keep the old weighted average, multiply each `upper_impact` (and
-`lower_impact`, if nonzero) by `weight / total_weight` before calling
-`rank::compute_risk`.
+To keep the old weighted average, scale each factor's impacts (`upper_impact`,
+and `lower_impact` if it is nonzero) before calling `rank::compute_risk`, the
+way 0.x did:
+
+- by `weight / total_weight` when the weights sum to more than zero;
+- by `1 / n` for `n` factors when every weight is zero.
+
+Weights were finite and non-negative, so the second case is exactly "all
+weights zero".
+
+**Before**
+
+```rust
+use crc_framework_core::{compute_risk, BinaryOutcome};
+
+let outcome = |factor: &str, p: f64, impact: f64| BinaryOutcome {
+    factor: factor.into(),
+    downside_probability: p,
+    downside_impact: impact,
+    upside_probability: 1.0 - p,
+    upside_impact: 0.0,
+    weight: 1.0,
+};
+let risk = compute_risk(
+    &[outcome("flood", 0.05, 0.4), outcome("fire", 0.10, 0.2)],
+    &[0.95],
+    None,
+)?;
+let level = &risk.levels[0];
+println!("{} {}", level.var, level.cvar); // 0.1 0.21
+```
+
+**After**
+
+```rust
+use crc_framework_core::rank::{compute_risk, BinaryOutcome};
+
+// (id, probability of the upper state, its impact, 0.x weight)
+let factors = [("flood", 0.05, 0.4, 1.0), ("fire", 0.10, 0.2, 1.0)];
+let total: f64 = factors.iter().map(|f| f.3).sum();
+let n = factors.len() as f64;
+let outcomes: Vec<BinaryOutcome> = factors
+    .iter()
+    .map(|&(id, p, impact, weight)| {
+        let scale = if total > 0.0 { weight / total } else { 1.0 / n };
+        BinaryOutcome {
+            id: id.into(),
+            lower_rank_mass: 1.0 - p,
+            lower_impact: 0.0,
+            upper_rank_mass: p,
+            upper_impact: impact * scale,
+        }
+    })
+    .collect();
+let risk = compute_risk(&outcomes, &[0.95], None)?;
+let level = &risk.levels[0];
+println!("{} {}", level.value_at_risk, level.conditional_value_at_risk); // 0.1 0.21
+```
+
+Both give a VaR of 0.1 and a CVaR of 0.21, with CVaR attributions of 0.2 for
+flood and 0.01 for fire. Weights of 3 and 1 give 0.05 and 0.305 in both, and
+weights of 0 and 0 give the equal-weight result. Without the scaling,
+`rank::compute_risk` sums the factors: here a CVaR of 0.42.
 
 ## Geography
 
