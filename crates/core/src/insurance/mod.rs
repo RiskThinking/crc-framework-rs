@@ -20,7 +20,10 @@ pub use policy::PolicyTerms;
 #[cfg(feature = "sampling")]
 pub use portfolio::simulate_separate_peril_losses;
 #[cfg(feature = "sampling")]
-pub use sampling::{ANNUAL_LOSS_RNG_ALGORITHM, SEPARATE_PERIL_RNG_ALGORITHM};
+pub use sampling::{
+    ANNUAL_LOSS_RNG_ALGORITHM, SEPARATE_PERIL_RNG_ALGORITHM, SecondaryUncertainty,
+    sample_secondary_damage,
+};
 #[cfg(feature = "sampling")]
 pub use simulation::{
     AnnualLossSimulation, AnnualLossSpec, DamageCurve, InsuredInterest, SimulationOptions,

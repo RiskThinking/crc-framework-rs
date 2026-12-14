@@ -11,6 +11,7 @@ from crc_framework import (
     InsuredInterest,
     PolicyTerms,
     QuantileCurve,
+    SecondaryUncertainty,
     simulate_annual_losses,
     summarize_annual_losses,
 )
@@ -58,7 +59,7 @@ def test_native_annual_losses_match_numpy_monte_carlo_reference() -> None:
             seed=20261027,
             peak_correlation=peak,
             decay_length_km=decay_km,
-            damage_cv=damage_cv,
+            secondary_uncertainty=SecondaryUncertainty.beta(damage_cv),
         ),
     ).totals
 

@@ -51,6 +51,8 @@
       "properties": {
         "totals": "FloatArray",
         "components": "Mapping[str, FloatArray] | None",
+        "interest_ids": "tuple[str, ...]",
+        "primary_ranks": "FloatArray | None",
         "total_insured_value": "float",
         "spec": "AnnualLossSpec",
         "secondary_stream": "int",
@@ -90,10 +92,10 @@
             "default": 150.0
           },
           {
-            "name": "damage_cv",
+            "name": "secondary_uncertainty",
             "kind": "keyword_only",
-            "annotation": "float",
-            "default": 0.3
+            "annotation": "SecondaryUncertainty | None",
+            "default": null
           },
           {
             "name": "repair_tolerance",
@@ -122,7 +124,7 @@
         "seed": "int",
         "peak_correlation": "float",
         "decay_length_km": "float",
-        "damage_cv": "float",
+        "secondary_uncertainty": "SecondaryUncertainty",
         "repair_tolerance": "float | None",
         "calibration_source": "str | None"
       }
@@ -2365,6 +2367,90 @@
         "r_squared": "float"
       }
     },
+    "SecondaryUncertainty": {
+      "kind": "class",
+      "methods": {
+        "beta": {
+          "parameters": [
+            {
+              "name": "cv",
+              "kind": "positional_or_keyword",
+              "annotation": "float"
+            }
+          ],
+          "returns": "SecondaryUncertainty",
+          "binding": "class"
+        },
+        "lognormal": {
+          "parameters": [
+            {
+              "name": "sigma",
+              "kind": "positional_or_keyword",
+              "annotation": "float"
+            },
+            {
+              "name": "upper",
+              "kind": "keyword_only",
+              "annotation": "float",
+              "default": 1.0
+            }
+          ],
+          "returns": "SecondaryUncertainty",
+          "binding": "class"
+        },
+        "sample": {
+          "parameters": [
+            {
+              "name": "mean_damage_ratios",
+              "kind": "positional_or_keyword",
+              "annotation": "ArrayLike"
+            },
+            {
+              "name": "seed",
+              "kind": "keyword_only",
+              "annotation": "int"
+            },
+            {
+              "name": "stream",
+              "kind": "keyword_only",
+              "annotation": "int",
+              "default": 0
+            }
+          ],
+          "returns": "FloatArray",
+          "binding": "instance"
+        },
+        "to_json": {
+          "parameters": [],
+          "returns": "str",
+          "binding": "instance"
+        },
+        "from_json": {
+          "parameters": [
+            {
+              "name": "text",
+              "kind": "positional_or_keyword",
+              "annotation": "str"
+            }
+          ],
+          "returns": "SecondaryUncertainty",
+          "binding": "class"
+        }
+      },
+      "properties": {
+        "kind": "SecondaryUncertaintyKind",
+        "cv": "float | None",
+        "sigma": "float | None",
+        "upper": "float | None"
+      }
+    },
+    "SecondaryUncertaintyKind": {
+      "kind": "enum",
+      "members": {
+        "BETA": "beta",
+        "LOGNORMAL": "lognormal"
+      }
+    },
     "SelectionCriterion": {
       "kind": "enum",
       "members": {
@@ -2867,6 +2953,12 @@
           "default": false
         },
         {
+          "name": "include_ranks",
+          "kind": "keyword_only",
+          "annotation": "bool",
+          "default": false
+        },
+        {
           "name": "secondary_stream",
           "kind": "keyword_only",
           "annotation": "int",
@@ -2919,6 +3011,12 @@
           "default": false
         },
         {
+          "name": "include_ranks",
+          "kind": "keyword_only",
+          "annotation": "bool",
+          "default": false
+        },
+        {
           "name": "secondary_stream",
           "kind": "keyword_only",
           "annotation": "int",
@@ -2963,7 +3061,11 @@
           "kind": "keyword_only",
           "annotation": "Sequence[float]",
           "default": {
-            "tuple": [0.95, 0.99, 0.995]
+            "tuple": [
+              0.95,
+              0.99,
+              0.995
+            ]
           }
         },
         {
@@ -2971,7 +3073,14 @@
           "kind": "keyword_only",
           "annotation": "Sequence[float]",
           "default": {
-            "tuple": [10, 25, 50, 100, 200, 250]
+            "tuple": [
+              10,
+              25,
+              50,
+              100,
+              200,
+              250
+            ]
           }
         },
         {
