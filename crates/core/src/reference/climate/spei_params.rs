@@ -14,6 +14,7 @@ pub const NATIONAL_WATER_CONSUMPTION: Map<&'static str, f32> = phf_map! {
     "RUS" => 112.3468,
     "TUR" => 19.3833,
     "USA" => 10.9652425525451,
+    "WLD" => 19.936749810479135,
     "ZAF" => 0.6394699550704851,
 };
 
@@ -185,6 +186,7 @@ pub const NATIONAL_ENERGY_CONSUMPTION: Map<&'static str, f32> = phf_map! {
     "UZB" => 1.4993,
     "VEN" => 2.555993706161964,
     "VNM" => 3.0964,
+    "WLD" => 4.810751287830307,
     "YEM" => 0.6516500000000001,
     "ZAF" => 3.051698054517216,
     "ZMB" => 0.4098,
