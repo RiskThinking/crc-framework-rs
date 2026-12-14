@@ -4,7 +4,7 @@ use super::PolicyTerms;
 use super::dependence::{
     CorrelationFactor, CorrelationRepair, factor_coordinates, validate_dependence,
 };
-use super::sampling::{Draws, SeededDraws, normal_rank};
+use super::sampling::{Draws, SecondaryUncertainty, SeededDraws, normal_rank};
 use crate::numerical::{CompensatedSum, compensated};
 use crate::{CrcError, Distribution, Interpolation, Result, TabulatedDistribution};
 
@@ -15,7 +15,7 @@ pub struct AnnualLossSpec {
     pub seed: u64,
     pub peak_correlation: f64,
     pub decay_length_km: f64,
-    pub damage_cv: f64,
+    pub secondary_uncertainty: SecondaryUncertainty,
     /// Maximum permitted change in any correlation entry. None requires the
     /// original correlation matrix to be positive definite.
     pub repair_tolerance: Option<f64>,
@@ -28,7 +28,7 @@ impl Default for AnnualLossSpec {
             seed: 20_261_027,
             peak_correlation: 0.4,
             decay_length_km: 150.0,
-            damage_cv: 0.3,
+            secondary_uncertainty: SecondaryUncertainty::default(),
             repair_tolerance: None,
         }
     }
@@ -44,10 +44,7 @@ impl AnnualLossSpec {
             self.decay_length_km,
             self.repair_tolerance,
         )?;
-        if !self.damage_cv.is_finite() || self.damage_cv < 0.0 {
-            return Err(invalid("damage_cv must be finite and nonnegative"));
-        }
-        Ok(())
+        self.secondary_uncertainty.validate()
     }
 }
 
@@ -108,10 +105,20 @@ impl InsuredInterest {
         Ok(())
     }
 
-    pub(super) fn simulate(&self, normal: f64, cv: f64, draws: &mut impl Draws) -> Result<f64> {
-        let mean = self.damage_curve.0.ppf(normal_rank(normal))?;
-        let ratio = draws.damage_ratio(mean, cv)?;
-        self.terms.insured_loss(self.total_insured_value, ratio)
+    /// Return the primary rank and the insured loss for one latent normal.
+    pub(super) fn simulate(
+        &self,
+        normal: f64,
+        secondary: &SecondaryUncertainty,
+        draws: &mut impl Draws,
+    ) -> Result<(f64, f64)> {
+        let rank = normal_rank(normal);
+        let mean = self.damage_curve.0.ppf(rank)?;
+        let ratio = draws.damage_ratio(mean, secondary)?;
+        Ok((
+            rank,
+            self.terms.insured_loss(self.total_insured_value, ratio)?,
+        ))
     }
 }
 
@@ -122,6 +129,9 @@ pub struct SimulationOptions {
     /// reusing the primary stream.
     pub secondary_stream: u64,
     pub include_components: bool,
+    /// Keep the annual non-exceedance rank that drove each interest's
+    /// damage, for every trial and peril.
+    pub include_ranks: bool,
     pub block_size: usize,
     pub memory_limit: usize,
     pub work_limit: u64,
@@ -132,6 +142,7 @@ impl Default for SimulationOptions {
         Self {
             secondary_stream: 0,
             include_components: false,
+            include_ranks: false,
             block_size: 256,
             memory_limit: 512 * 1024 * 1024,
             work_limit: 10_000_000_000,
@@ -144,6 +155,11 @@ impl Default for SimulationOptions {
 pub struct AnnualLossSimulation {
     pub totals: Vec<f64>,
     pub components: Option<Vec<(String, Vec<f64>)>>,
+    /// Interest IDs in the sorted order that `ranks` uses.
+    pub interest_ids: Vec<String>,
+    /// Primary ranks in row-major `[trial][peril][interest]` order, with
+    /// perils sorted by name. A single-peril run has one peril slot.
+    pub ranks: Option<Vec<f64>>,
     pub total_insured_value: f64,
     pub correlation_repair: Option<CorrelationRepair>,
 }
@@ -172,6 +188,10 @@ pub(super) fn check_budget(
     let outputs = trials.saturating_mul(
         1 + if options.include_components {
             component_count
+        } else {
+            0
+        } + if options.include_ranks {
+            n.saturating_mul(p)
         } else {
             0
         },
@@ -317,6 +337,10 @@ fn simulate_with_draws(
                 .collect::<Result<Vec<_>>>()
         })
         .transpose()?;
+    let mut ranks = options
+        .include_ranks
+        .then(|| reserve_trials(spec.trials.saturating_mul(interests.len())))
+        .transpose()?;
     let mut independent = vec![0.0; interests.len()];
     let mut correlated = vec![0.0; interests.len()];
     for first in (0..spec.trials).step_by(options.block_size) {
@@ -326,7 +350,10 @@ fn simulate_with_draws(
             factor.apply(&independent, &mut correlated);
             let mut annual = CompensatedSum::default();
             for (position, (interest, &normal)) in interests.iter().zip(&correlated).enumerate() {
-                let loss = interest.simulate(normal, spec.damage_cv, draws)?;
+                let (rank, loss) = interest.simulate(normal, &spec.secondary_uncertainty, draws)?;
+                if let Some(ranks) = &mut ranks {
+                    ranks.push(rank);
+                }
                 annual.add(loss);
                 if let Some(components) = &mut components {
                     components[position].1.push(loss);
@@ -344,6 +371,8 @@ fn simulate_with_draws(
     Ok(AnnualLossSimulation {
         totals,
         components,
+        interest_ids: interests.iter().map(|item| item.id.clone()).collect(),
+        ranks,
         total_insured_value,
         correlation_repair,
     })
@@ -377,8 +406,8 @@ mod tests {
             self.normals.pop_front().unwrap()
         }
 
-        fn damage_ratio(&mut self, mean: f64, cv: f64) -> Result<f64> {
-            assert_eq!(cv, 0.3);
+        fn damage_ratio(&mut self, mean: f64, model: &SecondaryUncertainty) -> Result<f64> {
+            assert_eq!(*model, SecondaryUncertainty::Beta { cv: 0.3 });
             self.means.push(mean);
             Ok(self.ratios.pop_front().unwrap())
         }
@@ -400,6 +429,7 @@ mod tests {
         };
         let spec_options = SimulationOptions {
             include_components: true,
+            include_ranks: true,
             block_size: 1,
             ..SimulationOptions::default()
         };
@@ -423,6 +453,11 @@ mod tests {
             ]
         );
         assert!(result.correlation_repair.is_none());
+        assert_eq!(result.interest_ids, ["a", "b"]);
+        let ranks = result.ranks.unwrap();
+        for (actual, expected) in ranks.iter().zip([0.5, 0.75, 0.5, 0.5]) {
+            assert!((actual - expected).abs() < 1e-14, "{actual} != {expected}");
+        }
     }
 
     #[test]

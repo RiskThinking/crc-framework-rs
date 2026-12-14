@@ -12,6 +12,7 @@ from crc_framework import (
     InsuredInterest,
     PolicyTerms,
     QuantileCurve,
+    SecondaryUncertainty,
     TailCompletion,
     simulate_annual_losses,
     summarize_annual_losses,
@@ -35,8 +36,8 @@ def test_reference_configuration_and_replay_across_block_sizes() -> None:
         reference.seed,
         reference.peak_correlation,
         reference.decay_length_km,
-        reference.damage_cv,
-    ) == (20_000, 20_261_027, 0.4, 150.0, 0.3)
+        reference.secondary_uncertainty,
+    ) == (20_000, 20_261_027, 0.4, 150.0, SecondaryUncertainty.beta(0.3))
     spec = replace(reference, trials=257, calibration_source="synthetic calibration")
     book = [_interest("b", 0.5), _interest("a")]
     first = simulate_annual_losses(
@@ -76,7 +77,7 @@ def test_reference_configuration_and_replay_across_block_sizes() -> None:
 
 def test_secondary_stream_does_not_change_primary_shocks() -> None:
     book = [_interest("a"), _interest("b", 0.5)]
-    spec = AnnualLossSpec(trials=256, damage_cv=0)
+    spec = AnnualLossSpec(trials=256, secondary_uncertainty=SecondaryUncertainty.beta(0))
     first = simulate_annual_losses(book, spec=spec, secondary_stream=7)
     np.testing.assert_array_equal(
         first.totals,
@@ -86,7 +87,7 @@ def test_secondary_stream_does_not_change_primary_shocks() -> None:
         first.totals,
         simulate_annual_losses(book, spec=replace(spec, seed=spec.seed + 1)).totals,
     )
-    uncertain = replace(spec, damage_cv=0.3)
+    uncertain = replace(spec, secondary_uncertainty=SecondaryUncertainty.beta(0.3))
     first = simulate_annual_losses(book, spec=uncertain, secondary_stream=7)
     second = simulate_annual_losses(book, spec=uncertain, secondary_stream=11)
     assert second.secondary_stream == 11
@@ -95,7 +96,11 @@ def test_secondary_stream_does_not_change_primary_shocks() -> None:
 
 def test_primary_does_not_merge_colocated_interests_and_decays_with_distance() -> None:
     book = [_interest("a"), _interest("b"), _interest("far", 10)]
-    spec = AnnualLossSpec(trials=20_000, peak_correlation=0.6, damage_cv=0)
+    spec = AnnualLossSpec(
+        trials=20_000,
+        peak_correlation=0.6,
+        secondary_uncertainty=SecondaryUncertainty.beta(0),
+    )
     result = simulate_annual_losses(book, spec=spec, include_components=True)
     assert result.components is not None
     matrix = np.corrcoef([result.components[name] for name in ("a", "b", "far")])

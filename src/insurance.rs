@@ -1,8 +1,9 @@
 use crc_framework_core::insurance::{
     ANNUAL_LOSS_RNG_ALGORITHM, AnnualLossSimulation, AnnualLossSpec, DamageCurve, InsuredInterest,
-    PolicyTerms, SEPARATE_PERIL_RNG_ALGORITHM, SimulationOptions,
-    simulate_annual_losses as simulate, simulate_separate_peril_losses as simulate_separate,
-    summarize_annual_losses as summarize, validate_peril_correlation as validate_correlation,
+    PolicyTerms, SEPARATE_PERIL_RNG_ALGORITHM, SecondaryUncertainty, SimulationOptions,
+    sample_secondary_damage, simulate_annual_losses as simulate,
+    simulate_separate_peril_losses as simulate_separate, summarize_annual_losses as summarize,
+    validate_peril_correlation as validate_correlation,
 };
 use pyo3::{
     prelude::*,
@@ -31,7 +32,7 @@ type NativeSummary = (
     Vec<NativeLevel>,
     Vec<NativeExceedance>,
 );
-type NativeSimulationOptions = (bool, u64, usize, usize, u64);
+type NativeSimulationOptions = (bool, bool, u64, usize, usize, u64);
 type NativePerils = Vec<(String, Vec<Py<PyInsuredInterest>>)>;
 type NativeSimulation<'py> = (
     Bound<'py, PyBytes>,
@@ -39,6 +40,8 @@ type NativeSimulation<'py> = (
     f64,
     &'static str,
     Option<(f64, f64)>,
+    Vec<String>,
+    Option<Bound<'py, PyBytes>>,
 );
 
 #[pyclass(name = "NativePolicyTerms", frozen, skip_from_py_object)]
@@ -65,19 +68,53 @@ impl PyPolicyTerms {
     }
 }
 
+#[pyclass(name = "NativeSecondaryUncertainty", frozen, skip_from_py_object)]
+struct PySecondaryUncertainty(SecondaryUncertainty);
+
+#[pymethods]
+impl PySecondaryUncertainty {
+    #[staticmethod]
+    fn beta(cv: f64) -> PyResult<Self> {
+        let model = SecondaryUncertainty::Beta { cv };
+        model.validate().map_err(super::py_error)?;
+        Ok(Self(model))
+    }
+
+    #[staticmethod]
+    fn lognormal(sigma: f64, upper: f64) -> PyResult<Self> {
+        let model = SecondaryUncertainty::LogNormal { sigma, upper };
+        model.validate().map_err(super::py_error)?;
+        Ok(Self(model))
+    }
+
+    fn sample<'py>(
+        &self,
+        py: Python<'py>,
+        mean_damage_ratios: Vec<f64>,
+        seed: u64,
+        stream: u64,
+    ) -> PyResult<Bound<'py, PyBytes>> {
+        let model = self.0;
+        let ratios = py
+            .detach(move || sample_secondary_damage(&model, &mean_damage_ratios, seed, stream))
+            .map_err(super::py_error)?;
+        snapshot(py, ratios)
+    }
+}
+
 #[pyclass(name = "NativeAnnualLossSpec", frozen, skip_from_py_object)]
 struct PyAnnualLossSpec(AnnualLossSpec);
 
 #[pymethods]
 impl PyAnnualLossSpec {
     #[new]
-    #[pyo3(signature = (trials, seed, peak_correlation, decay_length_km, damage_cv, repair_tolerance))]
+    #[pyo3(signature = (trials, seed, peak_correlation, decay_length_km, secondary_uncertainty, repair_tolerance))]
     fn new(
         trials: usize,
         seed: u64,
         peak_correlation: f64,
         decay_length_km: f64,
-        damage_cv: f64,
+        secondary_uncertainty: PyRef<'_, PySecondaryUncertainty>,
         repair_tolerance: Option<f64>,
     ) -> PyResult<Self> {
         let spec = AnnualLossSpec {
@@ -85,7 +122,7 @@ impl PyAnnualLossSpec {
             seed,
             peak_correlation,
             decay_length_km,
-            damage_cv,
+            secondary_uncertainty: secondary_uncertainty.0,
             repair_tolerance,
         };
         spec.validate().map_err(super::py_error)?;
@@ -190,10 +227,12 @@ fn owned_interests(py: Python<'_>, interests: Vec<Py<PyInsuredInterest>>) -> Vec
 }
 
 fn simulation_options(execution: NativeSimulationOptions) -> SimulationOptions {
-    let (include_components, secondary_stream, block_size, memory_limit, work_limit) = execution;
+    let (include_components, include_ranks, secondary_stream, block_size, memory_limit, work_limit) =
+        execution;
     SimulationOptions {
         secondary_stream,
         include_components,
+        include_ranks,
         block_size,
         memory_limit,
         work_limit,
@@ -218,12 +257,15 @@ fn snapshot_result<'py>(
     let correlation_repair = result
         .correlation_repair
         .map(|repair| (repair.minimum_eigenvalue, repair.maximum_change));
+    let ranks = result.ranks.map(|ranks| snapshot(py, ranks)).transpose()?;
     Ok((
         totals,
         components,
         result.total_insured_value,
         rng_algorithm,
         correlation_repair,
+        result.interest_ids,
+        ranks,
     ))
 }
 
@@ -290,6 +332,7 @@ fn summarize_annual_losses(
 
 pub fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<PyPolicyTerms>()?;
+    module.add_class::<PySecondaryUncertainty>()?;
     module.add_class::<PyAnnualLossSpec>()?;
     module.add_class::<PyInsuredInterest>()?;
     module.add_function(wrap_pyfunction!(simulate_annual_losses, module)?)?;

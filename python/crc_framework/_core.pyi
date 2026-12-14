@@ -82,6 +82,15 @@ class NativePolicyTerms:
         self, total_insured_value: float, damage_ratios: Sequence[float]
     ) -> list[float]: ...
 
+class NativeSecondaryUncertainty:
+    @staticmethod
+    def beta(cv: float) -> NativeSecondaryUncertainty: ...
+    @staticmethod
+    def lognormal(sigma: float, upper: float) -> NativeSecondaryUncertainty: ...
+    def sample(
+        self, mean_damage_ratios: Sequence[float], seed: int, stream: int
+    ) -> bytes: ...
+
 class NativeAnnualLossSpec:
     def __init__(
         self,
@@ -89,7 +98,7 @@ class NativeAnnualLossSpec:
         seed: int,
         peak_correlation: float,
         decay_length_km: float,
-        damage_cv: float,
+        secondary_uncertainty: NativeSecondaryUncertainty,
         repair_tolerance: float | None,
     ) -> None: ...
 
@@ -104,19 +113,25 @@ class NativeInsuredInterest:
     ) -> None: ...
 
 _NativeAnnualLossSimulation: TypeAlias = tuple[
-    bytes, list[tuple[str, bytes]] | None, float, str, tuple[float, float] | None
+    bytes,
+    list[tuple[str, bytes]] | None,
+    float,
+    str,
+    tuple[float, float] | None,
+    list[str],
+    bytes | None,
 ]
 
 def simulate_annual_losses(
     interests: Sequence[NativeInsuredInterest],
     spec: NativeAnnualLossSpec,
-    execution: tuple[bool, int, int, int, int],
+    execution: tuple[bool, bool, int, int, int, int],
 ) -> _NativeAnnualLossSimulation: ...
 def simulate_separate_peril_losses(
     perils: Sequence[tuple[str, Sequence[NativeInsuredInterest]]],
     cross_peril_correlation: Sequence[Sequence[float]] | None,
     spec: NativeAnnualLossSpec,
-    execution: tuple[bool, int, int, int, int],
+    execution: tuple[bool, bool, int, int, int, int],
 ) -> _NativeAnnualLossSimulation: ...
 def validate_peril_correlation(correlation: Sequence[Sequence[float]]) -> None: ...
 

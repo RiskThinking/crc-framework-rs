@@ -85,6 +85,7 @@ pub fn simulate_separate_peril_losses(
     }
 
     let book = &simulations[0].book;
+    let interest_ids = book.iter().map(|item| item.id.clone()).collect();
     let total_insured_value = book_value(book)?;
     let (spatial, correlation_repair) = spatial_factor(book, spec)?;
     let across_perils = cross_peril_correlation
@@ -102,6 +103,16 @@ pub fn simulate_separate_peril_losses(
         })
         .transpose()?;
 
+    let mut ranks = options
+        .include_ranks
+        .then(|| {
+            reserve_trials(
+                spec.trials
+                    .saturating_mul(simulations.len())
+                    .saturating_mul(book_size),
+            )
+        })
+        .transpose()?;
     let mut independent = vec![vec![0.0; book_size]; simulations.len()];
     let mut peril_innovations = vec![0.0; book_size];
     let mut correlated = vec![0.0; book_size];
@@ -117,11 +128,12 @@ pub fn simulate_separate_peril_losses(
                 spatial.apply(innovations, &mut correlated);
                 let mut peril_annual = CompensatedSum::default();
                 for (interest, &normal) in peril.book.iter().zip(&correlated) {
-                    peril_annual.add(interest.simulate(
-                        normal,
-                        spec.damage_cv,
-                        &mut peril.draws,
-                    )?);
+                    let (rank, loss) =
+                        interest.simulate(normal, &spec.secondary_uncertainty, &mut peril.draws)?;
+                    if let Some(ranks) = &mut ranks {
+                        ranks.push(rank);
+                    }
+                    peril_annual.add(loss);
                 }
                 let loss = peril_annual.total();
                 if !loss.is_finite() {
@@ -146,6 +158,8 @@ pub fn simulate_separate_peril_losses(
     Ok(AnnualLossSimulation {
         totals,
         components,
+        interest_ids,
+        ranks,
         total_insured_value,
         correlation_repair,
     })
@@ -181,7 +195,9 @@ fn verify_book(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::insurance::{DamageCurve, PolicyTerms, simulate_annual_losses};
+    use crate::insurance::{
+        DamageCurve, PolicyTerms, SecondaryUncertainty, simulate_annual_losses,
+    };
 
     fn interest(id: &str, longitude: f64, ratios: [f64; 2]) -> InsuredInterest {
         InsuredInterest {
@@ -224,7 +240,7 @@ mod tests {
             ..SimulationOptions::default()
         };
         let spec = AnnualLossSpec {
-            damage_cv: 0.0,
+            secondary_uncertainty: SecondaryUncertainty::Beta { cv: 0.0 },
             ..AnnualLossSpec::default()
         };
         let books = |ratios| {
@@ -346,7 +362,7 @@ mod tests {
                 .unwrap();
         assert_ne!(baseline.totals, changed.totals);
         let deterministic = AnnualLossSpec {
-            damage_cv: 0.0,
+            secondary_uncertainty: SecondaryUncertainty::Beta { cv: 0.0 },
             ..spec
         };
         assert_eq!(
@@ -360,6 +376,64 @@ mod tests {
             )
             .unwrap(),
         );
+    }
+
+    #[test]
+    fn ranks_drive_the_losses_and_ignore_the_secondary_model() {
+        let perils = ["wind", "flood"].map(|name| (name.to_owned(), peril_book()));
+        let spec = AnnualLossSpec {
+            trials: 64,
+            secondary_uncertainty: SecondaryUncertainty::Beta { cv: 0.0 },
+            ..AnnualLossSpec::default()
+        };
+        let options = SimulationOptions {
+            include_components: true,
+            include_ranks: true,
+            ..SimulationOptions::default()
+        };
+        let result = simulate_separate_peril_losses(&perils, None, &spec, &options).unwrap();
+        assert_eq!(result.interest_ids, ["north", "south"]);
+        let ranks = result.ranks.as_ref().unwrap();
+        assert_eq!(ranks.len(), 64 * 2 * 2);
+        let components = result.components.as_ref().unwrap();
+        // Perils are sorted, so flood comes first. North's damage equals its
+        // rank and south's is 0.1 + 0.7 rank, both on a value of 100.
+        for (trial, chunk) in ranks.chunks_exact(4).enumerate() {
+            for (peril, pair) in chunk.chunks_exact(2).enumerate() {
+                let expected = 100.0 * pair[0] + 100.0 * (0.1 + 0.7 * pair[1]);
+                assert!((components[peril].1[trial] - expected).abs() < 1e-9);
+            }
+        }
+
+        let single = |secondary_uncertainty, secondary_stream| {
+            simulate_annual_losses(
+                &perils[1].1,
+                &AnnualLossSpec {
+                    secondary_uncertainty,
+                    ..spec
+                },
+                &SimulationOptions {
+                    secondary_stream,
+                    ..options
+                },
+            )
+            .unwrap()
+        };
+        let beta = single(SecondaryUncertainty::Beta { cv: 0.3 }, 0);
+        let lognormal = single(
+            SecondaryUncertainty::LogNormal {
+                sigma: 0.3,
+                upper: 1.0,
+            },
+            5,
+        );
+        assert_eq!(beta.ranks.as_ref().unwrap().len(), 64 * 2);
+        assert_eq!(beta.ranks, lognormal.ranks);
+        assert_ne!(beta.totals, lognormal.totals);
+        let without =
+            simulate_annual_losses(&perils[1].1, &spec, &SimulationOptions::default()).unwrap();
+        assert!(without.ranks.is_none());
+        assert_eq!(without.interest_ids, ["north", "south"]);
     }
 
     #[test]

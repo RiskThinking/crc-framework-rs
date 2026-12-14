@@ -8,6 +8,7 @@ import re
 import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from enum import Enum
 from statistics import NormalDist
 from types import MappingProxyType
 from typing import TypeAlias, cast
@@ -36,9 +37,15 @@ from ._measurement import _identifier
 
 _U64_MAX = (1 << 64) - 1
 MatrixLike: TypeAlias = Sequence[Sequence[float]] | FloatArray
-_ExecutionOptions: TypeAlias = tuple[bool, int, int, int, int]
+_ExecutionOptions: TypeAlias = tuple[bool, bool, int, int, int, int]
 _NativeSimulation: TypeAlias = tuple[
-    bytes, list[tuple[str, bytes]] | None, float, str, tuple[float, float] | None
+    bytes,
+    list[tuple[str, bytes]] | None,
+    float,
+    str,
+    tuple[float, float] | None,
+    list[str],
+    bytes | None,
 ]
 
 
@@ -83,45 +90,162 @@ class PolicyTerms:
         return _output(losses, ratios.shape, ratios.ndim == 0)
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+class SecondaryUncertaintyKind(Enum):
+    """Law of the idiosyncratic damage draw around the mean damage ratio."""
+
+    BETA = "beta"
+    LOGNORMAL = "lognormal"
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class SecondaryUncertainty:
+    """Damage dispersion drawn per interest and year after the primary rank."""
+
+    kind: SecondaryUncertaintyKind
+    cv: float | None
+    sigma: float | None
+    upper: float | None
+    _native: _core.NativeSecondaryUncertainty = field(
+        init=False, repr=False, compare=False
+    )
+
+    def __init__(self) -> None:
+        raise TypeError("construct a SecondaryUncertainty with a named constructor")
+
+    @classmethod
+    def _create(
+        cls,
+        kind: SecondaryUncertaintyKind,
+        native: _core.NativeSecondaryUncertainty,
+        *,
+        cv: float | None = None,
+        sigma: float | None = None,
+        upper: float | None = None,
+    ) -> SecondaryUncertainty:
+        result = object.__new__(cls)
+        object.__setattr__(result, "kind", kind)
+        object.__setattr__(result, "cv", cv)
+        object.__setattr__(result, "sigma", sigma)
+        object.__setattr__(result, "upper", upper)
+        object.__setattr__(result, "_native", native)
+        return result
+
+    @classmethod
+    def beta(cls, cv: float) -> SecondaryUncertainty:
+        """Use a Beta law on [0, 1] with the mean damage ratio and this CV.
+
+        The variance is capped just below m(1 - m), so the mean is kept
+        exactly. A zero CV uses the mean damage ratio directly.
+        """
+        value = _finite(cv, "cv")
+        native = _core.NativeSecondaryUncertainty.beta(value)
+        return cls._create(SecondaryUncertaintyKind.BETA, native, cv=value)
+
+    @classmethod
+    def lognormal(cls, sigma: float, *, upper: float = 1.0) -> SecondaryUncertainty:
+        """Multiply the mean damage ratio by exp(sigma Z - sigma^2 / 2), capped at upper.
+
+        The factor has mean one. The cap in (0, 1] lowers the realised mean
+        damage ratio when draws reach it.
+        """
+        log_sigma = _finite(sigma, "sigma")
+        cap = _finite(upper, "upper")
+        native = _core.NativeSecondaryUncertainty.lognormal(log_sigma, cap)
+        return cls._create(
+            SecondaryUncertaintyKind.LOGNORMAL, native, sigma=log_sigma, upper=cap
+        )
+
+    def sample(
+        self, mean_damage_ratios: ArrayLike, *, seed: int, stream: int = 0
+    ) -> FloatArray:
+        """Draw one damage ratio per mean damage ratio, in order.
+
+        The draws come from the secondary stream that an annual simulation
+        with this seed and secondary stream uses.
+        """
+        means = _real_array(mean_damage_ratios, "mean damage ratios")
+        seed = _integer(seed, "seed", minimum=0, maximum=_U64_MAX)
+        stream = _integer(stream, "stream", minimum=0, maximum=_U64_MAX)
+        native = self._native.sample(means.reshape(-1).tolist(), seed, stream)
+        return numpy.frombuffer(native, dtype=numpy.float64).reshape(means.shape)
+
+    def to_json(self) -> str:
+        """Serialize the kind and its parameters."""
+        if self.kind is SecondaryUncertaintyKind.BETA:
+            return _dump({"kind": self.kind.value, "cv": self.cv})
+        return _dump(
+            {"kind": self.kind.value, "sigma": self.sigma, "upper": self.upper}
+        )
+
+    @classmethod
+    def from_json(cls, text: str) -> SecondaryUncertainty:
+        """Load a model with the same admission checks as its constructor."""
+        data = _parse(text)
+        kind = data.get("kind")
+        if kind == SecondaryUncertaintyKind.BETA.value:
+            _fields(data, {"kind", "cv"})
+            return cls.beta(cast(float, data["cv"]))
+        if kind == SecondaryUncertaintyKind.LOGNORMAL.value:
+            _fields(data, {"kind", "sigma", "upper"})
+            return cls.lognormal(
+                cast(float, data["sigma"]), upper=cast(float, data["upper"])
+            )
+        raise ValueError(f"unknown secondary uncertainty kind {kind!r}")
+
+
+@dataclass(frozen=True, slots=True, init=False)
 class AnnualLossSpec:
     """Scientific configuration shared by the simulated perils in an annual run."""
 
-    trials: int = 20_000
-    seed: int = 20_261_027
-    peak_correlation: float = 0.4
-    decay_length_km: float = 150.0
-    damage_cv: float = 0.3
-    repair_tolerance: float | None = None
-    calibration_source: str | None = None
+    trials: int
+    seed: int
+    peak_correlation: float
+    decay_length_km: float
+    secondary_uncertainty: SecondaryUncertainty
+    repair_tolerance: float | None
+    calibration_source: str | None
     _native: _core.NativeAnnualLossSpec = field(init=False, repr=False, compare=False)
 
-    def __post_init__(self) -> None:
-        trials = _integer(self.trials, "trials", minimum=1, maximum=sys.maxsize)
-        seed = _integer(self.seed, "seed", minimum=0, maximum=_U64_MAX)
-        peak = _finite(self.peak_correlation, "peak_correlation")
-        decay = _finite(self.decay_length_km, "decay_length_km")
-        damage_cv = _finite(self.damage_cv, "damage_cv")
+    def __init__(
+        self,
+        *,
+        trials: int = 20_000,
+        seed: int = 20_261_027,
+        peak_correlation: float = 0.4,
+        decay_length_km: float = 150.0,
+        secondary_uncertainty: SecondaryUncertainty | None = None,
+        repair_tolerance: float | None = None,
+        calibration_source: str | None = None,
+    ) -> None:
+        trials = _integer(trials, "trials", minimum=1, maximum=sys.maxsize)
+        seed = _integer(seed, "seed", minimum=0, maximum=_U64_MAX)
+        peak = _finite(peak_correlation, "peak_correlation")
+        decay = _finite(decay_length_km, "decay_length_km")
+        if secondary_uncertainty is None:
+            secondary_uncertainty = SecondaryUncertainty.beta(0.3)
+        elif not isinstance(secondary_uncertainty, SecondaryUncertainty):
+            raise TypeError("secondary_uncertainty must be a SecondaryUncertainty")
         tolerance = (
             None
-            if self.repair_tolerance is None
-            else _finite(self.repair_tolerance, "repair_tolerance")
+            if repair_tolerance is None
+            else _finite(repair_tolerance, "repair_tolerance")
         )
-        source = self.calibration_source
+        source = calibration_source
         if source is not None:
             if not isinstance(source, str):
                 raise TypeError("calibration_source must be a string")
             if not source or source != source.strip():
                 raise ValueError("calibration_source must be an exact nonempty label")
         native = _core.NativeAnnualLossSpec(
-            trials, seed, peak, decay, damage_cv, tolerance
+            trials, seed, peak, decay, secondary_uncertainty._native, tolerance
         )
         object.__setattr__(self, "trials", trials)
         object.__setattr__(self, "seed", seed)
         object.__setattr__(self, "peak_correlation", peak)
         object.__setattr__(self, "decay_length_km", decay)
-        object.__setattr__(self, "damage_cv", damage_cv)
+        object.__setattr__(self, "secondary_uncertainty", secondary_uncertainty)
         object.__setattr__(self, "repair_tolerance", tolerance)
+        object.__setattr__(self, "calibration_source", source)
         object.__setattr__(self, "_native", native)
 
     @classmethod
@@ -395,6 +519,8 @@ class AnnualLossSimulation:
 
     totals: FloatArray
     components: Mapping[str, FloatArray] | None
+    interest_ids: tuple[str, ...]
+    primary_ranks: FloatArray | None
     total_insured_value: float
     spec: AnnualLossSpec
     secondary_stream: int
@@ -416,6 +542,7 @@ def _simulation_options(
     *,
     spec: AnnualLossSpec | None,
     include_components: bool,
+    include_ranks: bool,
     secondary_stream: int,
     block_size: int,
     memory_limit: int,
@@ -427,6 +554,8 @@ def _simulation_options(
         raise TypeError("spec must be an AnnualLossSpec")
     if not isinstance(include_components, bool):
         raise TypeError("include_components must be a bool")
+    if not isinstance(include_ranks, bool):
+        raise TypeError("include_ranks must be a bool")
     secondary_stream = _integer(
         secondary_stream, "secondary_stream", minimum=0, maximum=_U64_MAX
     )
@@ -437,6 +566,7 @@ def _simulation_options(
     work_limit = _integer(work_limit, "work_limit", minimum=1, maximum=_U64_MAX)
     return spec, (
         include_components,
+        include_ranks,
         secondary_stream,
         block_size,
         memory_limit,
@@ -463,9 +593,19 @@ def _simulation_result(
     perils: tuple[str, ...] = (),
     dependence: PerilDependence | None = None,
 ) -> AnnualLossSimulation:
-    totals, components, insured_value, algorithm, repair = native
+    totals, components, insured_value, algorithm, repair, interest_ids, ranks = native
     result = object.__new__(AnnualLossSimulation)
-    object.__setattr__(result, "totals", numpy.frombuffer(totals, dtype=numpy.float64))
+    annual = numpy.frombuffer(totals, dtype=numpy.float64)
+    object.__setattr__(result, "totals", annual)
+    shape = (len(annual), *((len(perils),) if perils else ()), len(interest_ids))
+    object.__setattr__(result, "interest_ids", tuple(interest_ids))
+    object.__setattr__(
+        result,
+        "primary_ranks",
+        None
+        if ranks is None
+        else numpy.frombuffer(ranks, dtype=numpy.float64).reshape(shape),
+    )
     object.__setattr__(
         result,
         "components",
@@ -497,6 +637,7 @@ def simulate_annual_losses(
     *,
     spec: AnnualLossSpec | None = None,
     include_components: bool = False,
+    include_ranks: bool = False,
     secondary_stream: int = 0,
     block_size: int = 256,
     memory_limit: int = 536_870_912,
@@ -506,6 +647,7 @@ def simulate_annual_losses(
     spec, execution = _simulation_options(
         spec=spec,
         include_components=include_components,
+        include_ranks=include_ranks,
         secondary_stream=secondary_stream,
         block_size=block_size,
         memory_limit=memory_limit,
@@ -514,7 +656,7 @@ def simulate_annual_losses(
     native = _core.simulate_annual_losses(
         _native_interests(interests), spec._native, execution
     )
-    return _simulation_result(native, spec, execution[1])
+    return _simulation_result(native, spec, execution[2])
 
 
 def simulate_separate_peril_losses(
@@ -523,6 +665,7 @@ def simulate_separate_peril_losses(
     dependence: PerilDependence,
     spec: AnnualLossSpec | None = None,
     include_components: bool = False,
+    include_ranks: bool = False,
     secondary_stream: int = 0,
     block_size: int = 256,
     memory_limit: int = 536_870_912,
@@ -539,6 +682,7 @@ def simulate_separate_peril_losses(
     spec, execution = _simulation_options(
         spec=spec,
         include_components=include_components,
+        include_ranks=include_ranks,
         secondary_stream=secondary_stream,
         block_size=block_size,
         memory_limit=memory_limit,
@@ -552,7 +696,7 @@ def simulate_separate_peril_losses(
         execution,
     )
     return _simulation_result(
-        native, spec, execution[1], perils=names, dependence=dependence
+        native, spec, execution[2], perils=names, dependence=dependence
     )
 
 
