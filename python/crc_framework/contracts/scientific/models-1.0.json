@@ -63,7 +63,7 @@
           "value": 0
         }
       },
-      "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
       "measurement_schema": {
         "additionalProperties": false,
         "allOf": [
@@ -250,7 +250,7 @@
           "value": 0
         }
       },
-      "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
       "measurement_schema": {
         "additionalProperties": false,
         "allOf": [
@@ -432,7 +432,7 @@
         "kind": "precipitation_amount",
         "unit": "mm"
       },
-      "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "Accumulated precipitation amount over an explicit interval.",
@@ -827,7 +827,7 @@
         "kind": "wind_speed",
         "unit": "m/s"
       },
-      "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "Wind speed with optional explicit averaging and reduction facts.",
@@ -1225,7 +1225,7 @@
         "kind": "wind_speed",
         "unit": "m/s"
       },
-      "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "Wind speed with optional explicit averaging and reduction facts.",
@@ -1346,7 +1346,7 @@
         "index": "fire_weather_index",
         "kind": "climate_index"
       },
-      "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "An identified climate index, with explicit timescale and reference years when known.",
@@ -1445,7 +1445,7 @@
         "event": "hot_day",
         "kind": "event_count"
       },
-      "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
       "measurement_schema": {
         "additionalProperties": false,
         "allOf": [
@@ -1684,7 +1684,7 @@
         "kind": "depth_above_ground",
         "unit": "m"
       },
-      "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "Depth measured above the local ground surface.",
@@ -1832,7 +1832,7 @@
         "kind": "depth_above_ground",
         "unit": "m"
       },
-      "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "Depth measured above the local ground surface.",
@@ -1980,7 +1980,7 @@
         "kind": "depth_above_ground",
         "unit": "m"
       },
-      "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "Depth measured above the local ground surface.",
@@ -2038,6 +2038,7 @@
             "RUS",
             "TUR",
             "USA",
+            "WLD",
             "ZAF"
           ],
           "name": "country",
@@ -2099,6 +2100,7 @@
                   "RUS",
                   "TUR",
                   "USA",
+                  "WLD",
                   "ZAF"
                 ]
               },
@@ -2139,7 +2141,7 @@
         "index": "standardized_precipitation_evapotranspiration_index",
         "kind": "climate_index"
       },
-      "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "An identified climate index, with explicit timescale and reference years when known.",
@@ -3284,7 +3286,7 @@
         },
         "unit": "K.d"
       },
-      "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "Integrated temperature departures from a declared threshold over a declared duration.",
@@ -3471,7 +3473,7 @@
         "quantity": "degree_days",
         "unit": "K.d"
       },
-      "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "Integrated temperature departures from a declared threshold over a declared duration.",
@@ -3662,7 +3664,7 @@
         "event": "dry_day",
         "kind": "event_count"
       },
-      "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
       "measurement_schema": {
         "additionalProperties": false,
         "allOf": [

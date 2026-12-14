@@ -484,7 +484,7 @@
     {
       "document": {
         "id": "crc:freeze_thaw_cycles",
-        "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
         "schema_version": "2.0",
         "version": "2026.10.1"
       },
@@ -495,7 +495,7 @@
     {
       "document": {
         "id": "crc:frost_days",
-        "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
         "schema_version": "2.0",
         "version": "2026.10.1"
       },
@@ -506,7 +506,7 @@
     {
       "document": {
         "id": "crc:maximum_daily_precipitation",
-        "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
         "schema_version": "2.0",
         "version": "2026.10.1"
       },
@@ -517,7 +517,7 @@
     {
       "document": {
         "id": "crc:cyclone",
-        "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
         "schema_version": "2.0",
         "version": "2026.10.1"
       },
@@ -528,7 +528,7 @@
     {
       "document": {
         "id": "crc:maximum_daily_wind_speed",
-        "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
         "schema_version": "2.0",
         "version": "2026.10.1"
       },
@@ -539,7 +539,7 @@
     {
       "document": {
         "id": "crc:fire_weather_index",
-        "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
         "schema_version": "2.0",
         "version": "2026.10.1"
       },
@@ -550,7 +550,7 @@
     {
       "document": {
         "id": "crc:hot_days",
-        "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
         "schema_version": "2.0",
         "version": "2026.10.1"
       },
@@ -561,7 +561,7 @@
     {
       "document": {
         "id": "crc:coastal_flood",
-        "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
         "schema_version": "2.0",
         "version": "2026.10.1"
       },
@@ -572,7 +572,7 @@
     {
       "document": {
         "id": "crc:river_flood",
-        "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
         "schema_version": "2.0",
         "version": "2026.10.1"
       },
@@ -583,7 +583,7 @@
     {
       "document": {
         "id": "crc:inundation",
-        "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
         "schema_version": "2.0",
         "version": "2026.10.1"
       },
@@ -594,7 +594,7 @@
     {
       "document": {
         "id": "crc:standardized_precipitation_evapotranspiration_index",
-        "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
         "schema_version": "2.0",
         "version": "2026.10.1"
       },
@@ -605,7 +605,7 @@
     {
       "document": {
         "id": "crc:cooling_degree_days",
-        "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
         "schema_version": "2.0",
         "version": "2026.10.1"
       },
@@ -616,7 +616,7 @@
     {
       "document": {
         "id": "crc:cooling_degree_days_crop_yield",
-        "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
         "schema_version": "2.0",
         "version": "2026.10.1"
       },
@@ -627,7 +627,7 @@
     {
       "document": {
         "id": "crc:consecutive_dry_days",
-        "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
         "schema_version": "2.0",
         "version": "2026.10.1"
       },
@@ -766,7 +766,7 @@
           },
           "model": {
             "id": "crc:maximum_daily_precipitation",
-            "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+            "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
             "schema_version": "2.0",
             "version": "2026.10.1"
           }
@@ -838,7 +838,7 @@
           },
           "model": {
             "id": "crc:inundation",
-            "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+            "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
             "schema_version": "2.0",
             "version": "2026.10.1"
           }
@@ -893,7 +893,7 @@
           },
           "model": {
             "id": "crc:cooling_degree_days_crop_yield",
-            "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+            "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
             "schema_version": "2.0",
             "version": "2026.10.1"
           }
@@ -948,7 +948,7 @@
           },
           "model": {
             "id": "crc:cooling_degree_days_crop_yield",
-            "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+            "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
             "schema_version": "2.0",
             "version": "2026.10.1"
           }
@@ -963,7 +963,7 @@
     {
       "document": {
         "id": "crc:inundation",
-        "manifest_sha256": "aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+        "manifest_sha256": "4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
         "schema_version": "2.0",
         "version": "2026.10.1"
       },
@@ -1054,7 +1054,7 @@
           },
           "model": {
             "id": "crc:inundation",
-            "manifest_sha256": "sha256:aee900a83e9316e98922996abfae5b9b2752d763c9161c59edfadf1a9cfbbcc6",
+            "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
             "schema_version": "2.0",
             "version": "2026.10.1"
           }

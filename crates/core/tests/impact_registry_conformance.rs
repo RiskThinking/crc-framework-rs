@@ -8,7 +8,7 @@ use crc_framework_core::{
     ImpactDefinition,
     impact::{
         RegistryImpactReference, ResolutionContext, manifest_json, manifest_sha256,
-        registry_identity,
+        registry_country_choices, registry_identity,
     },
 };
 use h3o::{CellIndex, Resolution};
@@ -511,4 +511,28 @@ fn country_tables_reject_unknown_keys() {
             "{factor}"
         );
     }
+}
+
+#[test]
+fn spei_tables_have_a_world_entry() {
+    // Callers fall back to WLD for a country missing from a table that has one, as for wind and
+    // cooling, so both spei tables carry rtai-lib's world water and energy consumption.
+    assert!(registry_country_choices("spei", None).contains(&"WLD"));
+    let mut context = context_for("spei", false);
+    context.country = Some("WLD".to_string());
+    let definition = reference("spei", json!({}))
+        .resolve(&context)
+        .expect("spei resolves for WLD");
+    let resolved: Value = serde_json::from_str(definition.canonical_json()).unwrap();
+    // Commercial buildings' energy over the world's energy per unit of water.
+    // The tables hold f32.
+    let (energy, water) = (4.810751287830307_f64 as f32, 19.936749810479135_f64 as f32);
+    let expected = 728.0 / (f64::from(energy) / f64::from(water));
+    let actual = resolved["model"]["water_consumption_asset"]
+        .as_f64()
+        .unwrap_or_else(|| panic!("no water_consumption_asset in {resolved}"));
+    assert!(
+        (actual - expected).abs() < 1e-9 * expected,
+        "{actual} vs {expected}"
+    );
 }
