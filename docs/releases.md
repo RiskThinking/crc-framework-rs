@@ -2,6 +2,19 @@
 
 [Documentation index](README.md) · [Project README](../README.md)
 
+## 1.3.0a6
+
+Sixth prerelease of 1.3.0. Interfaces and formats are unchanged from 1.3.0a5.
+
+- Measurement equality compares canonical text that each measurement keeps
+  from first use, with an identity shortcut, instead of serializing both
+  sides on every comparison. `Measurement.from_json` shares one validated
+  instance per distinct text, and measurement and context validators are
+  built once per kind. crc-sdk's `CRCOpen().inspect()` makes about 157,000
+  measurement comparisons on the current release; offline, repeated calls
+  take 0.4 to 0.5 s instead of 2.5 to 2.7 s, and the first call 2.7 to 3.1 s
+  instead of 5.2 s.
+
 ## 1.3.0a5
 
 Fifth prerelease of 1.3.0. Python and JavaScript interfaces and artifact
@@ -162,7 +175,7 @@ and the [JavaScript guide](javascript.md) for runnable workflows. To upgrade exi
 The package and artifact versions are declared in
 [`release.json`](../python/crc_framework/contracts/api/release.json). The
 framework Python package, Rust workspace, WASM package, and generated JavaScript
-package use `1.3.0-alpha.5` (Python `1.3.0a5`), a prerelease of 1.3.0. Each
+package use `1.3.0-alpha.6` (Python `1.3.0a6`), a prerelease of 1.3.0. Each
 artifact format has its own version in that ledger.
 Changing a package version does not automatically increment every format.
 
@@ -218,9 +231,9 @@ contracts, and WebAssembly package.
 
 | Destination | Version | Release behavior |
 | --- | --- | --- |
-| Rust workspace | `1.3.0-alpha.5` | Versioned source; no crates.io publishing workflow is configured |
-| PyPI `crc-framework` | `1.3.0a5` | `release.yaml` builds wheels and an sdist, attaches assets, and publishes to PyPI |
-| npm `@climateriskcommons/crc-framework` | `1.3.0-alpha.5` (`alpha` dist-tag) | `npm.yaml` publishes the tested generated package |
+| Rust workspace | `1.3.0-alpha.6` | Versioned source; no crates.io publishing workflow is configured |
+| PyPI `crc-framework` | `1.3.0a6` | `release.yaml` builds wheels and an sdist, attaches assets, and publishes to PyPI |
+| npm `@climateriskcommons/crc-framework` | `1.3.0-alpha.6` (`alpha` dist-tag) | `npm.yaml` publishes the tested generated package |
 
 Use `v` plus the exact Cargo version for the tag. Cargo `1.0.0-alpha.1` maps to
 Python `1.0.0a1`; the Python spelling is an output conversion, not another version
