@@ -60,19 +60,37 @@ impl SecondaryUncertainty {
 /// Draw secondary damage ratios for the given mean damage ratios.
 ///
 /// The draws come from the secondary stream that `simulate_annual_losses`
-/// uses for `seed` and `stream`, one draw per mean in order.
+/// uses for `seed` and `stream`, one draw per mean in order. With `peril`,
+/// they come from that peril's secondary stream in
+/// `simulate_separate_peril_losses`.
 pub fn sample_secondary_damage(
     model: &SecondaryUncertainty,
     mean_damage_ratios: &[f64],
     seed: u64,
     stream: u64,
+    peril: Option<&str>,
 ) -> Result<Vec<f64>> {
     model.validate()?;
-    let mut draws = SeededDraws::new(seed, stream);
+    let mut draws = match peril {
+        None => SeededDraws::new(seed, stream),
+        Some(name) => {
+            check_peril_name(name)?;
+            SeededDraws::for_peril(seed, stream, name)
+        }
+    };
     mean_damage_ratios
         .iter()
         .map(|&mean| draws.damage_ratio(mean, model))
         .collect()
+}
+
+pub(super) fn check_peril_name(name: &str) -> Result<()> {
+    if name.is_empty() || name.trim() != name {
+        return Err(CrcError::InvalidInput(
+            "peril names must be nonempty without boundary whitespace".into(),
+        ));
+    }
+    Ok(())
 }
 
 pub(super) trait Draws {
@@ -374,12 +392,22 @@ mod tests {
                 .map(|&mean| draws.damage_ratio(mean, &model).unwrap())
                 .collect::<Vec<_>>();
             assert_eq!(
-                sample_secondary_damage(&model, &means, 7, 3).unwrap(),
+                sample_secondary_damage(&model, &means, 7, 3, None).unwrap(),
+                expected
+            );
+            let mut draws = SeededDraws::for_peril(7, 3, "flood");
+            let expected = means
+                .iter()
+                .map(|&mean| draws.damage_ratio(mean, &model).unwrap())
+                .collect::<Vec<_>>();
+            assert_eq!(
+                sample_secondary_damage(&model, &means, 7, 3, Some("flood")).unwrap(),
                 expected
             );
         }
-        assert!(sample_secondary_damage(&beta(-1.0), &means, 7, 3).is_err());
-        assert!(sample_secondary_damage(&beta(0.3), &[1.5], 7, 3).is_err());
+        assert!(sample_secondary_damage(&beta(-1.0), &means, 7, 3, None).is_err());
+        assert!(sample_secondary_damage(&beta(0.3), &[1.5], 7, 3, None).is_err());
+        assert!(sample_secondary_damage(&beta(0.3), &means, 7, 3, Some(" flood")).is_err());
     }
 
     #[test]

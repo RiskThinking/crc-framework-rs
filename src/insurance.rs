@@ -87,16 +87,20 @@ impl PySecondaryUncertainty {
         Ok(Self(model))
     }
 
+    #[pyo3(signature = (mean_damage_ratios, seed, stream, peril))]
     fn sample<'py>(
         &self,
         py: Python<'py>,
         mean_damage_ratios: Vec<f64>,
         seed: u64,
         stream: u64,
+        peril: Option<String>,
     ) -> PyResult<Bound<'py, PyBytes>> {
         let model = self.0;
         let ratios = py
-            .detach(move || sample_secondary_damage(&model, &mean_damage_ratios, seed, stream))
+            .detach(move || {
+                sample_secondary_damage(&model, &mean_damage_ratios, seed, stream, peril.as_deref())
+            })
             .map_err(super::py_error)?;
         snapshot(py, ratios)
     }

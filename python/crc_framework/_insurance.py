@@ -156,17 +156,25 @@ class SecondaryUncertainty:
         )
 
     def sample(
-        self, mean_damage_ratios: ArrayLike, *, seed: int, stream: int = 0
+        self,
+        mean_damage_ratios: ArrayLike,
+        *,
+        seed: int,
+        stream: int = 0,
+        peril: str | None = None,
     ) -> FloatArray:
         """Draw one damage ratio per mean damage ratio, in order.
 
-        The draws come from the secondary stream that an annual simulation
-        with this seed and secondary stream uses.
+        The draws come from the secondary stream that ``simulate_annual_losses``
+        uses with this seed and secondary stream. With ``peril``, they come from
+        that peril's secondary stream in ``simulate_separate_peril_losses``.
         """
         means = _real_array(mean_damage_ratios, "mean damage ratios")
         seed = _integer(seed, "seed", minimum=0, maximum=_U64_MAX)
         stream = _integer(stream, "stream", minimum=0, maximum=_U64_MAX)
-        native = self._native.sample(means.reshape(-1).tolist(), seed, stream)
+        if peril is not None and not isinstance(peril, str):
+            raise TypeError("peril must be a str or None")
+        native = self._native.sample(means.reshape(-1).tolist(), seed, stream, peril)
         return numpy.frombuffer(native, dtype=numpy.float64).reshape(means.shape)
 
     def to_json(self) -> str:

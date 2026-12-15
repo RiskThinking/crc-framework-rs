@@ -12,7 +12,8 @@ other interfaces and all artifact formats are unchanged from 1.3.0a6.
   draws exactly as `damage_cv=0.3` did. `SecondaryUncertainty.lognormal(sigma,
   upper=1.0)` is a mean-one multiplicative factor with a cap, the form that
   parametric basis-risk models use. `sample()` draws the same secondary
-  stream outside the simulator.
+  stream outside the simulator, and `sample(..., peril=...)` one peril's
+  stream of a separate-peril simulation.
   [Choose secondary damage uncertainty](python.md#choose-secondary-damage-uncertainty)
 - `simulate_annual_losses` and `simulate_separate_peril_losses` take
   `include_ranks`. `AnnualLossSimulation.primary_ranks` then holds the annual

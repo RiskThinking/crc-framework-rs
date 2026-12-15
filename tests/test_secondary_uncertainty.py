@@ -106,6 +106,35 @@ def test_standalone_draws_match_the_simulator_secondary_stream(
         model.sample([0.4], seed=-1)
 
 
+@pytest.mark.parametrize(
+    "model",
+    [SecondaryUncertainty.beta(0.3), SecondaryUncertainty.lognormal(0.3, upper=0.9)],
+)
+def test_standalone_draws_replay_each_peril_of_a_separate_peril_run(
+    model: SecondaryUncertainty,
+) -> None:
+    # Each peril draws from its own secondary stream, keyed by its name.
+    book = [_interest("site", damage=(0.4, 0.4))]
+    spec = AnnualLossSpec(trials=300, secondary_uncertainty=model)
+    run = simulate_separate_peril_losses(
+        {"wind": book, "flood": book},
+        dependence=PerilDependence.independent(),
+        spec=spec,
+        secondary_stream=4,
+        include_components=True,
+    )
+    assert run.components is not None
+    for peril in run.perils:
+        draws = model.sample(np.full(300, 0.4), seed=spec.seed, stream=4, peril=peril)
+        np.testing.assert_array_equal(run.components[peril], draws)
+    single = model.sample(np.full(300, 0.4), seed=spec.seed, stream=4)
+    assert not np.array_equal(run.components["wind"], single)
+    with pytest.raises(ValueError, match="peril names"):
+        model.sample([0.4], seed=1, peril=" wind")
+    with pytest.raises(TypeError, match="peril"):
+        model.sample([0.4], seed=1, peril=1)  # type: ignore[arg-type]
+
+
 def test_lognormal_damage_keeps_the_mean_below_the_cap_and_caps_above_it() -> None:
     lognormal = SecondaryUncertainty.lognormal(0.3)
     draws = lognormal.sample(np.full(40_000, 0.02), seed=3)

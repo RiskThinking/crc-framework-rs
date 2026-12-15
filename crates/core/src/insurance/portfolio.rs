@@ -1,5 +1,5 @@
 use super::dependence::{CorrelationFactor, factor_perils};
-use super::sampling::{Draws, SeededDraws};
+use super::sampling::{Draws, SeededDraws, check_peril_name};
 use super::simulation::{
     AnnualLossSimulation, AnnualLossSpec, InsuredInterest, SimulationOptions, book_value,
     check_budget, invalid, ordered_interests, reserve_trials, spatial_factor,
@@ -53,14 +53,9 @@ pub fn simulate_separate_peril_losses(
     )?;
     let mut order = (0..perils.len()).collect::<Vec<_>>();
     order.sort_unstable_by(|&a, &b| perils[a].0.cmp(&perils[b].0));
-    if perils
+    perils
         .iter()
-        .any(|(name, _)| name.is_empty() || name.trim() != name)
-    {
-        return Err(invalid(
-            "peril names must be nonempty without boundary whitespace",
-        ));
-    }
+        .try_for_each(|(name, _)| check_peril_name(name))?;
     if let Some(pair) = order
         .windows(2)
         .find(|pair| perils[pair[0]].0 == perils[pair[1]].0)
