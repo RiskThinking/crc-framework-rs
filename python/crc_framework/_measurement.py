@@ -8,7 +8,7 @@ from abc import ABC, ABCMeta, abstractmethod
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import Enum
-from functools import cache
+from functools import cache, lru_cache
 from importlib.resources import files
 from types import MappingProxyType
 from typing import ClassVar, Protocol, TypeAlias, cast, runtime_checkable
@@ -470,12 +470,17 @@ def _measurement_union_schema() -> dict[str, object]:
     }
 
 
+@cache
+def _measurement_validator(kind: str) -> Draft202012Validator:
+    return Draft202012Validator(_measurement_schema(kind))
+
+
 def _validate_measurement(document: Mapping[str, object]) -> None:
     kind = document.get("kind")
     if not isinstance(kind, str) or kind not in _MEASUREMENT_FIELDS:
         raise ValueError("unknown measurement kind")
     try:
-        Draft202012Validator(_measurement_schema(kind)).validate(document)
+        _measurement_validator(kind).validate(document)
     except ValidationError as error:
         path = "/".join(str(p) for p in error.absolute_path)
         raise ValueError(f"measurement/{path}: {error.message}") from error
@@ -567,7 +572,16 @@ class Measurement:
     _schema: Mapping[str, ScientificValue] | None
     _kind: str
     _parameters: Mapping[str, object]
-    __slots__ = ("_fields", "_kind", "_parameters", "_quantity", "_schema", "_unit")
+    _canonical: str | None
+    __slots__ = (
+        "_canonical",
+        "_fields",
+        "_kind",
+        "_parameters",
+        "_quantity",
+        "_schema",
+        "_unit",
+    )
 
     def __init__(
         self,
@@ -609,6 +623,7 @@ class Measurement:
         object.__setattr__(self, "_fields", frozen_fields)
         object.__setattr__(self, "_schema", frozen_schema)
         object.__setattr__(self, "_parameters", MappingProxyType({}))
+        object.__setattr__(self, "_canonical", None)
 
     def __setattr__(self, name: str, value: object) -> None:
         raise AttributeError("measurements are immutable")
@@ -657,12 +672,25 @@ class Measurement:
             result["schema"] = _plain(self._schema)
         return result
 
+    def _canonical_text(self) -> str:
+        # A measurement is immutable once constructed, so its canonical text
+        # is computed on first use and kept for equality and serialization.
+        text = self._canonical
+        if text is None:
+            text = _dumps(self._document())
+            object.__setattr__(self, "_canonical", text)
+        return text
+
     def to_json(self) -> str:
-        return _dumps(self._document())
+        return self._canonical_text()
 
     @classmethod
     def from_json(cls, text: str) -> Measurement:
-        result = _measurement(_parse(text))
+        result = (
+            _measurement_from_text(text)
+            if type(text) is str
+            else _measurement(_parse(text))
+        )
         if cls is not Measurement and not isinstance(result, cls):
             raise ValueError(
                 f"expected {cls.__name__}, received {type(result).__name__}"
@@ -670,8 +698,13 @@ class Measurement:
         return result
 
     def __eq__(self, other: object) -> bool:
-        return isinstance(other, Measurement) and _scientific_equal(
-            self._document(), other._document()
+        if self is other:
+            return True
+        # Canonical text keeps False different from 0, while 3 and 3.0 share
+        # scientific meaning; see _scientific_equal.
+        return (
+            isinstance(other, Measurement)
+            and self._canonical_text() == other._canonical_text()
         )
 
     def __repr__(self) -> str:
@@ -699,6 +732,7 @@ class Measurement:
             "_fields",
             _freeze({k: v for k, v in document.items() if k not in ("kind", "unit")}),
         )
+        object.__setattr__(self, "_canonical", None)
 
 
 class _BuiltinMeasurement(Measurement):
@@ -1074,6 +1108,13 @@ def _threshold(value: object) -> Threshold:
     return Threshold(cast(float, record["value"]), unit=_unit(record["unit"]))
 
 
+@lru_cache(maxsize=1024)
+def _measurement_from_text(text: str) -> Measurement:
+    # Measurements are immutable, so equal text can share one validated
+    # instance. Catalogues repeat a few measurements across many records.
+    return _measurement(_parse(text))
+
+
 def _measurement(document: object) -> Measurement:
     if not isinstance(document, dict):
         raise TypeError("measurement must be an object")
@@ -1288,14 +1329,17 @@ def _context_union_schema() -> dict[str, object]:
     }
 
 
+@cache
+def _context_validator(kind: str) -> Draft202012Validator:
+    return Draft202012Validator(_context_schema(kind))
+
+
 class _ContextRecord(ImpactContext):
     _kind: ClassVar[str]
 
     def _validate(self) -> None:
         try:
-            Draft202012Validator(_context_schema(self._kind)).validate(
-                json.loads(self.to_json())
-            )
+            _context_validator(self._kind).validate(json.loads(self.to_json()))
         except ValidationError as error:
             raise ValueError(
                 f"context/{'/'.join(str(p) for p in error.absolute_path)}: {error.message}"
@@ -1437,7 +1481,7 @@ def _context(document: object) -> ImpactContext:
     if not isinstance(kind, str) or kind not in _CONTEXT_TYPES:
         raise ValueError("unknown context kind")
     try:
-        Draft202012Validator(_context_schema(kind)).validate(document)
+        _context_validator(kind).validate(document)
     except ValidationError as error:
         raise ValueError(
             f"context/{'/'.join(str(p) for p in error.absolute_path)}: {error.message}"

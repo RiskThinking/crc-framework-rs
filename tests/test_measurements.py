@@ -431,6 +431,28 @@ def test_scientific_numeric_spelling_is_canonical_and_bool_remains_distinct() ->
     assert reconstructed.sha256 == response.sha256
 
 
+def test_measurement_equality_and_parsing_reuse_canonical_text() -> None:
+    depth = DepthAboveGround(unit=LengthUnit.METRE)
+    assert depth == depth
+    assert depth == DepthAboveGround(unit=LengthUnit.METRE)
+    assert depth != DepthAboveGround(unit=LengthUnit.FOOT)
+    assert depth != Measurement(quantity="depth_above_ground", unit=LengthUnit.METRE)
+    assert depth.to_json() == depth.to_json()
+    text = depth.to_json()
+    # Equal text yields one shared immutable instance, so catalogues that
+    # repeat a measurement do not validate it again.
+    assert Measurement.from_json(text) is DepthAboveGround.from_json(text)
+    assert Measurement.from_json(text) == depth
+    for _ in range(2):  # the second call reads the shared instance
+        with pytest.raises(ValueError, match="expected Temperature"):
+            Temperature.from_json(text)
+    custom = Measurement(quantity="x", fields={"flag": False})
+    assert custom != Measurement(quantity="x", fields={"flag": 0})
+    assert Measurement.from_json(custom.to_json()) == custom
+    with pytest.raises(AttributeError):
+        custom._canonical = "{}"  # type: ignore[misc]
+
+
 def test_unknown_nested_fields_and_superseded_records_are_rejected() -> None:
     for payload in [
         {
