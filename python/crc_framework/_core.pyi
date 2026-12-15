@@ -88,7 +88,11 @@ class NativeSecondaryUncertainty:
     @staticmethod
     def lognormal(sigma: float, upper: float) -> NativeSecondaryUncertainty: ...
     def sample(
-        self, mean_damage_ratios: Sequence[float], seed: int, stream: int
+        self,
+        mean_damage_ratios: Sequence[float],
+        seed: int,
+        stream: int,
+        peril: str | None,
     ) -> bytes: ...
 
 class NativeAnnualLossSpec:

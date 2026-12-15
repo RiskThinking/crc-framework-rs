@@ -2415,6 +2415,12 @@
               "kind": "keyword_only",
               "annotation": "int",
               "default": 0
+            },
+            {
+              "name": "peril",
+              "kind": "keyword_only",
+              "annotation": "str | None",
+              "default": null
             }
           ],
           "returns": "FloatArray",
