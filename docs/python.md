@@ -418,8 +418,8 @@ simulator and reports runtime, sample size, and rejections at the default limits
 ## Serialization and reference geography
 
 `Distribution`, `QuantileCurve`, fitting specifications, and impacts have typed
-`to_json` representations. Numerical objects use format `1.0`; resolved impacts
-use format `2.0`. Load them with the corresponding type's `from_json`; historical
+`to_json` representations. Numerical objects use format `1.0`, fitting
+specifications format `1.1`, and resolved impacts format `2.0`. Load them with the corresponding type's `from_json`; historical
 curve dictionaries and impact envelopes are rejected.
 
 `lookup_continent`, `lookup_ipcc_region`, and `lookup_geography` accept integer H3

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+from contextlib import nullcontext
 from typing import cast
 
 import numpy as np
@@ -343,11 +344,17 @@ def test_expectation_uses_numerical_integration_when_exact_is_unavailable() -> N
         response.expectation(law, method="auto")  # type: ignore[arg-type]
 
 
+def _retired_hot_days() -> Impact:
+    # HOT_DAYS stays resolvable until 2.0, but selecting it warns.
+    with pytest.warns(DeprecationWarning, match="HOT_DAYS"):
+        return Impact.builtin(BuiltinImpact.HOT_DAYS).resolve()
+
+
 @pytest.mark.parametrize(
     "response",
     [
         linear(1, minimum=0, maximum=1),
-        Impact.builtin(BuiltinImpact.HOT_DAYS).resolve(),
+        _retired_hot_days(),
         Impact.builtin(BuiltinImpact.FIRE_WEATHER_INDEX).resolve(
             WildfireContext(wildland_urban_interface=True)
         ),
@@ -431,7 +438,12 @@ def test_model_requirements_and_typed_context_are_discoverable() -> None:
 def test_every_builtin_identity_resolves_with_its_discovered_context(
     model: BuiltinImpact,
 ) -> None:
-    reference = Impact.builtin(model)
+    with (
+        pytest.warns(DeprecationWarning, match="HOT_DAYS")
+        if model is BuiltinImpact.HOT_DAYS
+        else nullcontext()
+    ):
+        reference = Impact.builtin(model)
     requirements = reference.requirements
     data = {
         "cell": int("852b83b3fffffff", 16),

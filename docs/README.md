@@ -21,6 +21,7 @@ contributors, and runnable quick starts. Then follow the guide for your task:
 | WASM exports and JavaScript adapter | `crates/wasm/`, `js/src/` |
 | Numerical/fitting schemas and query fixtures | `python/crc_framework/contracts/numerical/`; edit `tools/numerical_contracts/` |
 | Measurement/context/impact schemas and model requirements | `python/crc_framework/contracts/scientific/`; edit typed Python records and `tools/scientific_contracts/` |
+| Annual-loss schema | CRC-SDK owns it (`crc_sdk/contracts/schemas/annual-loss-1.0.schema.json`); the framework produces the results and keeps no copy |
 | Dataset/taxonomy schemas and fixtures | CRC-SDK owns the definitions; vendored copies in `python/crc_framework/contracts/dataset/` and `python/crc_framework/contracts/taxonomy/` feed native/WASM consumers |
 | Private numerical-kernel/table conformance assets | `python/crc_framework/contracts/impact/`; edit `tools/impact_contracts/` |
 | Package version declaration | Root `Cargo.toml`, `[workspace.package].version`; must match the release ledger |

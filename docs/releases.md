@@ -63,8 +63,8 @@ change before 1.3.0; full notes come with 1.3.0.
 - `simulate_annual_losses` simulates annual insured losses for one peril with
   `AnnualLossSpec`, and `simulate_separate_peril_losses` combines perils that
   are insured separately under a `PerilDependence`.
-- The new `annual-loss` format `1.0` records these results. Other formats keep
-  their versions.
+- crc-sdk's new `annual-loss` format `1.0` records these results. Other formats
+  keep their versions.
 
 ## 1.2.0
 
