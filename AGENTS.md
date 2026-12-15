@@ -7,8 +7,7 @@ Python (PyO3) and JavaScript/WASM bindings. Data access and workflows live in
 ## Read first
 
 - [docs/README.md](docs/README.md): reading order and source-of-truth map.
-- [docs/python.md](docs/python.md): Python API, probability conventions and the
-  public export list.
+- [docs/python.md](docs/python.md): Python API and probability conventions.
 - [docs/javascript.md](docs/javascript.md): current numerical inputs and errors.
 - [docs/measurements.md](docs/measurements.md): typed scientific records and model-owned requirements.
 - [python/crc_framework/contracts/api/public-api.json](python/crc_framework/contracts/api/public-api.json): authoritative Python exports, call signatures, enum members, and removals.
