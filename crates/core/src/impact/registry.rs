@@ -20,6 +20,8 @@ const FWI_MIDPOINT: f64 = 35.65;
 const FWI_STEEPNESS: f64 = 0.2051873853077659;
 const HOT_DAYS_SLOPE: f64 = 0.0813 / 365.0;
 const SPEI_WATER_UNIT_COST: f64 = 2.9809;
+// The spei tables' world row, used for a table missing the country (see spei_keys).
+const SPEI_WORLD: &str = "WLD";
 const AGRICULTURAL: &str = "Agricultural buildings";
 
 struct FactorMeta {
@@ -205,11 +207,18 @@ pub fn registry_identity() -> (&'static str, &'static str, &'static str, &'stati
 pub fn registry_country_choices(factor: &str, building: Option<&str>) -> Vec<&'static str> {
     let mut countries: Vec<_> = match (factor, building) {
         ("cyclone" | "wind_max_daily_max", None) => wind_table(factor).1.keys().copied().collect(),
-        ("spei", None) => spei_params::NATIONAL_WATER_CONSUMPTION
-            .keys()
-            .copied()
-            .filter(|country| spei_ratio(country).is_ok())
-            .collect(),
+        // A country in either spei table: the other table's WLD row stands in (see spei_keys).
+        ("spei", None) => {
+            let mut keys: Vec<_> = spei_params::NATIONAL_ENERGY_CONSUMPTION
+                .keys()
+                .chain(spei_params::NATIONAL_WATER_CONSUMPTION.keys())
+                .copied()
+                .filter(|country| spei_ratio(country).is_ok())
+                .collect();
+            keys.sort_unstable();
+            keys.dedup();
+            keys
+        }
         ("maximum_consecutive_dry_days" | "cooling_degree_days", Some(AGRICULTURAL)) => {
             let cooling = factor == "cooling_degree_days";
             ag_params::NATIONAL_CROP_WEIGHTS
@@ -516,6 +525,7 @@ fn spei(
         .as_deref()
         .expect("building type required");
     let ratio = spei_ratio(country)?;
+    let (energy_key, water_key) = spei_keys(country)?;
     let asset = asset_energy(building)?;
     let consumption = finite(
         asset / ratio,
@@ -524,8 +534,8 @@ fn spei(
     )?;
     let cost = number_override(reference, "water_unit_cost", SPEI_WATER_UNIT_COST);
     let lookups = vec![
-        trace("spei.national_energy", json!(country)),
-        trace("spei.national_water", json!(country)),
+        trace("spei.national_energy", json!(energy_key)),
+        trace("spei.national_water", json!(water_key)),
         trace("spei.asset_energy", json!(building)),
     ];
     Ok((
@@ -539,16 +549,35 @@ fn spei(
     ))
 }
 
+// The rows of the two spei tables a country uses: its own in each table that has it, and the
+// table's WLD row in the other, as v4 used the world value of a table missing the country. Most
+// countries have an energy row but no water row. A country in neither table is missing; the
+// caller falls back to WLD for it, as for the other factors.
+fn spei_keys(country: &str) -> ContractResult<(&str, &str)> {
+    let energy = spei_params::NATIONAL_ENERGY_CONSUMPTION.contains_key(country);
+    let water = spei_params::NATIONAL_WATER_CONSUMPTION.contains_key(country);
+    if !energy && !water {
+        return Err(fail(
+            "missing_table_key",
+            "/context/country",
+            "no national energy or water consumption exists for this country",
+        ));
+    }
+    let row = |found: bool| if found { country } else { SPEI_WORLD };
+    Ok((row(energy), row(water)))
+}
+
 fn spei_ratio(country: &str) -> ContractResult<f64> {
+    let (energy_key, water_key) = spei_keys(country)?;
     let energy = parameter(
         &spei_params::NATIONAL_ENERGY_CONSUMPTION,
-        country,
+        energy_key,
         "/context/country",
         "no national energy consumption exists for this country",
     )?;
     let water = parameter(
         &spei_params::NATIONAL_WATER_CONSUMPTION,
-        country,
+        water_key,
         "/context/country",
         "no national water consumption exists for this country",
     )?;

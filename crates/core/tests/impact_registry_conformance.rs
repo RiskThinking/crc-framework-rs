@@ -536,3 +536,92 @@ fn spei_tables_have_a_world_entry() {
         "{actual} vs {expected}"
     );
 }
+
+// spei for a country, with the table rows it used and its asset water consumption.
+fn spei_for(country: &str) -> (Value, f64) {
+    let mut context = context_for("spei", false);
+    context.country = Some(country.to_string());
+    let definition = reference("spei", json!({}))
+        .resolve(&context)
+        .unwrap_or_else(|error| panic!("spei did not resolve for {country}: {error}"));
+    let resolved = document(definition.canonical_json());
+    let consumption = resolved["model"]["water_consumption_asset"]
+        .as_f64()
+        .unwrap_or_else(|| panic!("no water_consumption_asset in {resolved}"));
+    (
+        resolved["provenance"]["origin"]["lookups"].clone(),
+        consumption,
+    )
+}
+
+// Commercial buildings' energy over the country's energy per unit of water. The tables hold f32.
+fn commercial_water_consumption(energy: f64, water: f64) -> f64 {
+    728.0 / (f64::from(energy as f32) / f64::from(water as f32))
+}
+
+fn assert_close(actual: f64, expected: f64, what: &str) {
+    assert!(
+        (actual - expected).abs() < 1e-9 * expected,
+        "{what}: {actual} vs {expected}"
+    );
+}
+
+#[test]
+fn spei_uses_the_world_row_only_for_the_table_missing_the_country() {
+    // As v4 did: a country's own row in each spei table that has it, and the world value in the
+    // other. Germany has an energy row but no water row.
+    let (lookups, deu) = spei_for("DEU");
+    assert_eq!(lookups[0]["table_id"], "spei.national_energy");
+    assert_eq!(lookups[0]["key"], "DEU");
+    assert_eq!(lookups[1]["table_id"], "spei.national_water");
+    assert_eq!(lookups[1]["key"], "WLD");
+    assert_close(
+        deu,
+        commercial_water_consumption(9.738012000000001, 19.936749810479135),
+        "DEU",
+    );
+
+    // A country in both tables keeps its own rows.
+    let (lookups, usa) = spei_for("USA");
+    assert_eq!(
+        (&lookups[0]["key"], &lookups[1]["key"]),
+        (&json!("USA"), &json!("USA"))
+    );
+    assert_close(
+        usa,
+        commercial_water_consumption(64.48705291748047, 10.9652425525451),
+        "USA",
+    );
+
+    // WLD uses the world rows of both tables, and differs from Germany's.
+    let (lookups, wld) = spei_for("WLD");
+    assert_eq!(
+        (&lookups[0]["key"], &lookups[1]["key"]),
+        (&json!("WLD"), &json!("WLD"))
+    );
+    assert_close(
+        wld,
+        commercial_water_consumption(4.810751287830307, 19.936749810479135),
+        "WLD",
+    );
+    assert_ne!(deu, wld);
+}
+
+#[test]
+fn spei_country_choices_are_the_countries_of_either_table() {
+    // The energy table's 165 countries and WLD; the water table's 14 countries are all in it.
+    let choices = registry_country_choices("spei", None);
+    assert_eq!(choices.len(), 166);
+    for country in ["DEU", "UKR", "USA", "WLD"] {
+        assert!(choices.contains(&country), "{country}");
+    }
+    assert!(
+        choices.windows(2).all(|pair| pair[0] < pair[1]),
+        "sorted, no duplicates"
+    );
+    // Every choice resolves; a country in neither table stays missing (see
+    // country_tables_reject_unknown_keys).
+    for country in choices {
+        spei_for(country);
+    }
+}
