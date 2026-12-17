@@ -2,87 +2,77 @@
 
 [Documentation index](README.md) · [Project README](../README.md)
 
-## 1.3.0a7
+## 1.3.0
 
-Seventh prerelease of 1.3.0. The insured annual loss interface changes in place;
-other interfaces and all artifact formats are unchanged from 1.3.0a6.
+Python gains insured annual losses: primary policy terms, a seeded annual loss
+simulator with spatial dependence, separately insured perils, and loss
+summaries. Install with `python -m pip install --upgrade crc-framework` or
+`npm install @climateriskcommons/crc-framework`. crc-sdk 1.3.0 requires this
+release. The JavaScript interface is unchanged.
 
-- `AnnualLossSpec` takes `secondary_uncertainty`, a `SecondaryUncertainty`, in
-  place of `damage_cv`. `SecondaryUncertainty.beta(0.3)` is the reference and
-  draws exactly as `damage_cv=0.3` did. `SecondaryUncertainty.lognormal(sigma,
-  upper=1.0)` is a mean-one multiplicative factor with a cap, the form that
-  parametric basis-risk models use. `sample()` draws the same secondary
-  stream outside the simulator, and `sample(..., peril=...)` one peril's
-  stream of a separate-peril simulation.
+### Insured annual losses
+
+- `PolicyTerms` applies a deductible, a limit and a share to ground-up loss,
+  and `summarize_annual_losses` reports average annual loss, VaR, CVaR,
+  aggregate exceedance return levels and component tail contributions from
+  annual loss samples, zero-loss years included.
+  [Summarize insured annual losses](python.md#summarize-insured-annual-losses)
+- `simulate_annual_losses` simulates one peril for a book of `InsuredInterest`
+  damage curves and terms under an `AnnualLossSpec`. Primary ranks are drawn
+  from a versioned ChaCha12 stream with latent Gaussian dependence that decays
+  with distance, so a seed and spec replay the same trials. `include_components`
+  keeps each interest's losses and `include_ranks` the rank that drove each
+  interest's damage, for comparing an index with the loss trial by trial.
+  [Simulate annual losses for one peril](python.md#simulate-annual-losses-for-one-peril)
+- `SecondaryUncertainty` sets how damage varies around its mean:
+  `beta(cv)`, the reference with `cv=0.3`, or `lognormal(sigma, upper=...)`, a
+  mean-one factor with a cap. `SecondaryUncertainty.sample` draws the
+  simulator's secondary stream outside it.
   [Choose secondary damage uncertainty](python.md#choose-secondary-damage-uncertainty)
-- `simulate_annual_losses` and `simulate_separate_peril_losses` take
-  `include_ranks`. `AnnualLossSimulation.primary_ranks` then holds the annual
-  rank that drove each interest's damage in every trial, and `interest_ids`
-  gives the column order. [Keep the primary ranks](python.md#keep-the-primary-ranks)
+- `simulate_separate_peril_losses` applies each peril's own terms and sums the
+  payouts, with cross-peril dependence that is either independent, declared
+  with `PerilDependence.from_correlation`, or calibrated from aligned annual
+  ranks with `PerilDependence.calibrate`.
+  [Combine annual losses with separate peril terms](python.md#combine-annual-losses-with-separate-peril-terms)
+- crc-sdk's `annual-loss` format `1.0` records these results. The framework
+  produces them and keeps no copy of the schema.
 
-## 1.3.0a6
+### Other changes
 
-Sixth prerelease of 1.3.0. Interfaces and formats are unchanged from 1.3.0a5.
-
+- Skew-normal quantile fits search the shape directly, like the other
+  families, instead of running a simplex. A 999-knot fit takes about 75 ms
+  instead of 4 to 8 s and reaches the same or a lower error, so a
+  `ModelSelection` with a skew-normal candidate is no longer dominated by it.
 - Measurement equality compares canonical text that each measurement keeps
-  from first use, with an identity shortcut, instead of serializing both
-  sides on every comparison. `Measurement.from_json` shares one validated
-  instance per distinct text, and measurement and context validators are
-  built once per kind. crc-sdk's `CRCOpen().inspect()` makes about 157,000
-  measurement comparisons on the current release; offline, repeated calls
-  take 0.4 to 0.5 s instead of 2.5 to 2.7 s, and the first call 2.7 to 3.1 s
-  instead of 5.2 s.
+  from first use, and `Measurement.from_json` shares one validated instance
+  per distinct text. crc-sdk's `CRCOpen().inspect()` makes about 157,000
+  comparisons on the current release; repeated calls take 0.4 to 0.5 s
+  instead of 2.5 to 2.7 s.
+- spei uses the country's row in each of the national energy and water
+  consumption tables that has it and the world (`WLD`) row in the other.
+  Before, a country missing from either table had no spei impact; 151
+  countries, such as DEU, have an energy row but no water row. spei's country
+  choices are now the 166 countries of either table, including `WLD`. A
+  country in neither table still fails with `missing_table_key`.
 
-## 1.3.0a5
+### Upgrading from 1.2
 
-Fifth prerelease of 1.3.0. Python and JavaScript interfaces and artifact
-formats are unchanged from 1.3.0a4.
-
-- The spei water and energy consumption tables have a `WLD` entry, so a
-  country missing from them falls back to world values, as wind and cooling
-  already did, instead of getting no spei impact. spei's country choices now
-  include `WLD`, and the scientific contracts are regenerated.
-- Rust: the crate root of `crc-framework-core` no longer exports the 0.x
+- **Changes that alter results:** spei now resolves for countries that
+  failed with `missing_table_key` in 1.2. Skew-normal fits can reach a lower
+  error than in 1.2, so their parameters, and a selection that includes them,
+  may differ.
+- **Built-in references:** the spei tables are part of the built-in model
+  manifest, so its digest changes. An `ImpactReference` saved with 1.2 no
+  longer reads and fails with `registry_unavailable`; resolve the model again
+  with `Impact.builtin`. Resolved `Impact` documents are unaffected.
+- **Formats:** all artifact formats keep their versions. The scientific
+  contracts are regenerated for spei's country choices.
+- **Rust:** the crate root of `crc-framework-core` no longer exports the 0.x
   weighted-average `compute_risk`, `compute_spanning_set`, `RiskResult`,
   `RiskAttribution` and `SpanningBranch`. Use `crc_framework_core::rank`, as
   [Rust: crate-root risk functions](migration-v1.md#rust-crate-root-risk-functions)
-  describes.
-
-## 1.3.0a4
-
-Fourth prerelease of 1.3.0. Interfaces and formats are unchanged from 1.3.0a3.
-
-- Skew-normal quantile fits search the shape directly, like the other
-  families, instead of running a simplex. A fit of a 999-knot curve takes
-  about 75 ms instead of 4 to 8 s and reaches the same or a lower error, so a
-  `ModelSelection` with a skew-normal candidate is no longer dominated by it.
-
-## 1.3.0a3
-
-Third prerelease of 1.3.0, the first built from `main` after the insured
-annual loss work merged. Interfaces and formats are unchanged from 1.3.0a2.
-
-## 1.3.0a2
-
-Second prerelease of 1.3.0, with no interface or format changes. The release
-ledger records crc-sdk's `crc-framework>=1.3.0a1,<2` requirement, which the
-insured loss evaluations need.
-
-## 1.3.0a1
-
-Prerelease of 1.3.0 that adds insured annual losses. Install it with
-`python -m pip install --upgrade --pre crc-framework` or
-`npm install @climateriskcommons/crc-framework@alpha`. Interfaces may still
-change before 1.3.0; full notes come with 1.3.0.
-
-- `PolicyTerms` and `InsuredInterest` describe primary insurance terms, and
-  `summarize_annual_losses` reports annual loss levels and exceedance for an
-  insured portfolio. [Summarize insured annual losses](python.md#summarize-insured-annual-losses)
-- `simulate_annual_losses` simulates annual insured losses for one peril with
-  `AnnualLossSpec`, and `simulate_separate_peril_losses` combines perils that
-  are insured separately under a `PerilDependence`.
-- crc-sdk's new `annual-loss` format `1.0` records these results. Other formats
-  keep their versions.
+  describes. The `sampling` feature now also depends on `nalgebra`,
+  `rand_chacha` and `rand_distr`.
 
 ## 1.2.0
 
@@ -193,7 +183,7 @@ and the [JavaScript guide](javascript.md) for runnable workflows. To upgrade exi
 The package and artifact versions are declared in
 [`release.json`](../python/crc_framework/contracts/api/release.json). The
 framework Python package, Rust workspace, WASM package, and generated JavaScript
-package use `1.3.0-alpha.7` (Python `1.3.0a7`), a prerelease of 1.3.0. Each
+package use `1.3.0`. Each
 artifact format has its own version in that ledger.
 Changing a package version does not automatically increment every format.
 
@@ -249,9 +239,9 @@ contracts, and WebAssembly package.
 
 | Destination | Version | Release behavior |
 | --- | --- | --- |
-| Rust workspace | `1.3.0-alpha.7` | Versioned source; no crates.io publishing workflow is configured |
-| PyPI `crc-framework` | `1.3.0a7` | `release.yaml` builds wheels and an sdist, attaches assets, and publishes to PyPI |
-| npm `@climateriskcommons/crc-framework` | `1.3.0-alpha.7` (`alpha` dist-tag) | `npm.yaml` publishes the tested generated package |
+| Rust workspace | `1.3.0` | Versioned source; no crates.io publishing workflow is configured |
+| PyPI `crc-framework` | `1.3.0` | `release.yaml` builds wheels and an sdist, attaches assets, and publishes to PyPI |
+| npm `@climateriskcommons/crc-framework` | `1.3.0` (`latest` dist-tag) | `npm.yaml` publishes the tested generated package |
 
 Use `v` plus the exact Cargo version for the tag. Cargo `1.0.0-alpha.1` maps to
 Python `1.0.0a1`; the Python spelling is an output conversion, not another version

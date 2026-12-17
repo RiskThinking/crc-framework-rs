@@ -2,19 +2,19 @@
 
 CRC Framework provides a shared Rust computation core with official Python and
 JavaScript/WebAssembly bindings for climate-risk calculations. It turns hazard
-distributions into explicit impact laws, rank scenarios, and
-portfolio-level VaR/CVaR risk metrics.
+distributions into explicit impact laws, rank scenarios,
+portfolio-level VaR/CVaR risk metrics, and simulated insured annual losses.
 
 | Interface | Package | Scope |
 | --- | --- | --- |
-| Python | `crc-framework` on PyPI; import `crc_framework` | Distributions, quantile evidence, fitting, impacts, risk aggregation, and geography |
+| Python | `crc-framework` on PyPI; import `crc_framework` | Distributions, quantile evidence, fitting, impacts, risk aggregation, insured annual losses, and geography |
 | JavaScript / WASM | `@climateriskcommons/crc-framework` on npm | Numerical document queries (quantiles, batches, prepared handles), shared schema validation, and TypeScript declarations |
 | Rust | `crates/core` | Shared algorithms and reference data used by both bindings |
 
 The JavaScript binding reads the numerical documents that Python writes and
 validates the shared data contracts. It does not read the flat `curve_*`
 properties of 0.x PMTiles/MVT features. Python also supports fitting, impacts,
-and portfolio risk.
+portfolio risk, and insured annual losses.
 Application-specific workflows belong in packages built on this framework.
 
 [Installation](#installation) · [Quick start](#quick-start) · [Guides](#guides-and-next-steps)
@@ -111,7 +111,7 @@ covers Node initialization, array queries, and shared schema validation.
 | Task | Read next |
 | --- | --- |
 | Upgrade from 0.x | [Migrating to 1.0](docs/migration-v1.md) |
-| Use distributions, fitting, impacts, rank scenarios, or risk metrics | [Python guide](docs/python.md) |
+| Use distributions, fitting, impacts, rank scenarios, risk metrics, or insured annual losses | [Python guide](docs/python.md) |
 | Initialize WASM, prepare collections, or understand canonical inputs and errors | [JavaScript guide](docs/javascript.md) |
 | Pin schemas, validate identities, or record impact provenance | [Impact contracts](docs/impact-contracts.md) |
 | Set up the repository, run checks, or update contributor credits | [Development](docs/development.md) |
