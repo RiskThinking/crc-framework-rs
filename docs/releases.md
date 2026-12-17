@@ -61,10 +61,11 @@ release. The JavaScript interface is unchanged.
   failed with `missing_table_key` in 1.2. Skew-normal fits can reach a lower
   error than in 1.2, so their parameters, and a selection that includes them,
   may differ.
-- **Built-in references:** the spei tables are part of the built-in model
-  manifest, so its digest changes. An `ImpactReference` saved with 1.2 no
-  longer reads and fails with `registry_unavailable`; resolve the model again
-  with `Impact.builtin`. Resolved `Impact` documents are unaffected.
+- **Saved built-in models:** the spei tables are part of the built-in model
+  manifest, so its digest changes for every built-in model. An
+  `ImpactReference`, or an `Impact` resolved from one, saved with 1.2 no
+  longer reads and fails with `registry_unavailable`. Resolve the model again
+  with `Impact.builtin` and regenerate documents that embed it.
 - **Formats:** all artifact formats keep their versions. The scientific
   contracts are regenerated for spei's country choices.
 - **Rust:** the crate root of `crc-framework-core` no longer exports the 0.x
