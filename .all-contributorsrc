@@ -78,6 +78,16 @@
       "contributions": [
         "research"
       ]
+    },
+    {
+      "login": "ayakar",
+      "name": "ayakar",
+      "avatar_url": "https://avatars.githubusercontent.com/u/34751456",
+      "profile": "https://github.com/ayakar",
+      "contributions": [
+        "code",
+        "review"
+      ]
     }
   ],
   "contributorTemplate": "<a href=\"<%= contributor.profile %>\"><img src=\"<%= contributor.avatar_url %>?s=<%= options.imageSize %>\" width=\"<%= options.imageSize %>\" alt=\"@<%- contributor.login %>\" /><br /><sub><b>@<%- contributor.login %></b></sub></a><br /><%= contributions %>",
