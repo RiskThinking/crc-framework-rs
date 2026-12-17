@@ -412,6 +412,35 @@ def test_pinned_provenance_rejects_a_different_numerical_definition() -> None:
         ImpactReference.from_json(json.dumps(reference))
 
 
+def test_a_reference_from_other_tables_names_the_installed_version() -> None:
+    reference = json.loads(Impact.builtin(BuiltinImpact.INUNDATION).to_json())
+    older = {
+        **reference,
+        "version": "2026.10.1",
+        "manifest_sha256": "sha256:" + "a" * 64,
+    }
+    with pytest.raises(ImpactError, match="'2026.10.1' is not installed") as error:
+        ImpactReference.from_json(json.dumps(older))
+    assert error.value.code == "registry_unavailable"
+    assert reference["version"] in str(error.value)
+    resolved = json.loads(
+        Impact.builtin(BuiltinImpact.INUNDATION)
+        .resolve(
+            InundationContext(
+                region=FloodRegion.EUROPE, asset_type=AssetType.RESIDENTIAL
+            )
+        )
+        .to_json()
+    )
+    resolved["provenance"]["model"] = older
+    with pytest.raises(ImpactError, match="'2026.10.1' is not installed"):
+        Impact.from_json(json.dumps(resolved))
+    changed = {**reference, "manifest_sha256": "sha256:" + "a" * 64}
+    with pytest.raises(ImpactError) as error:
+        ImpactReference.from_json(json.dumps(changed))
+    assert error.value.code == "registry_manifest_mismatch"
+
+
 def test_scientific_numeric_spelling_is_canonical_and_bool_remains_distinct() -> None:
     assert Measurement(fields={"x": 3}) == Measurement(fields={"x": 3.0})
     assert Measurement(fields={"x": False}) != Measurement(fields={"x": 0})
