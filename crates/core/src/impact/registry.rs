@@ -14,7 +14,7 @@ use crate::reference::climate::{
 };
 
 const REGISTRY_ID: &str = "crc-climate-impacts";
-const REGISTRY_REVISION: &str = "2026.10.1";
+const REGISTRY_REVISION: &str = "2026.12.1";
 const RESOLVER_VERSION: &str = "crc-impact-registry/1";
 const FWI_MIDPOINT: f64 = 35.65;
 const FWI_STEEPNESS: f64 = 0.2051873853077659;

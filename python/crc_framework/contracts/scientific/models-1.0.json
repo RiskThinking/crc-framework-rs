@@ -63,7 +63,7 @@
           "value": 0
         }
       },
-      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+      "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
       "measurement_schema": {
         "additionalProperties": false,
         "allOf": [
@@ -185,7 +185,7 @@
         "unit": "1"
       },
       "unestablished_facts": [],
-      "version": "2026.10.1"
+      "version": "2026.12.1"
     },
     {
       "accepted_units": [
@@ -250,7 +250,7 @@
           "value": 0
         }
       },
-      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+      "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
       "measurement_schema": {
         "additionalProperties": false,
         "allOf": [
@@ -372,7 +372,7 @@
         "unit": "1"
       },
       "unestablished_facts": [],
-      "version": "2026.10.1"
+      "version": "2026.12.1"
     },
     {
       "accepted_units": [
@@ -432,7 +432,7 @@
         "kind": "precipitation_amount",
         "unit": "mm"
       },
-      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+      "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "Accumulated precipitation amount over an explicit interval.",
@@ -492,7 +492,7 @@
         "unit": "1"
       },
       "unestablished_facts": [],
-      "version": "2026.10.1"
+      "version": "2026.12.1"
     },
     {
       "accepted_units": [
@@ -827,7 +827,7 @@
         "kind": "wind_speed",
         "unit": "m/s"
       },
-      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+      "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "Wind speed with optional explicit averaging and reduction facts.",
@@ -894,7 +894,7 @@
         "unit": "1"
       },
       "unestablished_facts": [],
-      "version": "2026.10.1"
+      "version": "2026.12.1"
     },
     {
       "accepted_units": [
@@ -1225,7 +1225,7 @@
         "kind": "wind_speed",
         "unit": "m/s"
       },
-      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+      "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "Wind speed with optional explicit averaging and reduction facts.",
@@ -1292,7 +1292,7 @@
         "unit": "1"
       },
       "unestablished_facts": [],
-      "version": "2026.10.1"
+      "version": "2026.12.1"
     },
     {
       "accepted_units": [
@@ -1346,7 +1346,7 @@
         "index": "fire_weather_index",
         "kind": "climate_index"
       },
-      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+      "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "An identified climate index, with explicit timescale and reference years when known.",
@@ -1419,7 +1419,7 @@
         "unit": "1"
       },
       "unestablished_facts": [],
-      "version": "2026.10.1"
+      "version": "2026.12.1"
     },
     {
       "accepted_units": [
@@ -1445,7 +1445,7 @@
         "event": "hot_day",
         "kind": "event_count"
       },
-      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+      "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
       "measurement_schema": {
         "additionalProperties": false,
         "allOf": [
@@ -1571,7 +1571,7 @@
         "counting duration",
         "calibration reference period"
       ],
-      "version": "2026.10.1"
+      "version": "2026.12.1"
     },
     {
       "accepted_units": [
@@ -1684,7 +1684,7 @@
         "kind": "depth_above_ground",
         "unit": "m"
       },
-      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+      "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "Depth measured above the local ground surface.",
@@ -1719,7 +1719,7 @@
         "unit": "1"
       },
       "unestablished_facts": [],
-      "version": "2026.10.1"
+      "version": "2026.12.1"
     },
     {
       "accepted_units": [
@@ -1832,7 +1832,7 @@
         "kind": "depth_above_ground",
         "unit": "m"
       },
-      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+      "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "Depth measured above the local ground surface.",
@@ -1867,7 +1867,7 @@
         "unit": "1"
       },
       "unestablished_facts": [],
-      "version": "2026.10.1"
+      "version": "2026.12.1"
     },
     {
       "accepted_units": [
@@ -1980,7 +1980,7 @@
         "kind": "depth_above_ground",
         "unit": "m"
       },
-      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+      "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "Depth measured above the local ground surface.",
@@ -2015,7 +2015,7 @@
         "unit": "1"
       },
       "unestablished_facts": [],
-      "version": "2026.10.1"
+      "version": "2026.12.1"
     },
     {
       "accepted_units": [
@@ -2443,7 +2443,7 @@
         "index": "standardized_precipitation_evapotranspiration_index",
         "kind": "climate_index"
       },
-      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+      "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "An identified climate index, with explicit timescale and reference years when known.",
@@ -2517,7 +2517,7 @@
         "unit": "1"
       },
       "unestablished_facts": [],
-      "version": "2026.10.1"
+      "version": "2026.12.1"
     },
     {
       "accepted_units": [
@@ -3588,7 +3588,7 @@
         },
         "unit": "K.d"
       },
-      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+      "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "Integrated temperature departures from a declared threshold over a declared duration.",
@@ -3666,7 +3666,7 @@
         "unit": "1"
       },
       "unestablished_facts": [],
-      "version": "2026.10.1"
+      "version": "2026.12.1"
     },
     {
       "accepted_units": [
@@ -3775,7 +3775,7 @@
         "quantity": "degree_days",
         "unit": "K.d"
       },
-      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+      "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
       "measurement_schema": {
         "additionalProperties": false,
         "description": "Integrated temperature departures from a declared threshold over a declared duration.",
@@ -3857,7 +3857,7 @@
         "accumulation duration",
         "calibration reference period"
       ],
-      "version": "2026.10.1"
+      "version": "2026.12.1"
     },
     {
       "accepted_units": [
@@ -3966,7 +3966,7 @@
         "event": "dry_day",
         "kind": "event_count"
       },
-      "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+      "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
       "measurement_schema": {
         "additionalProperties": false,
         "allOf": [
@@ -4093,7 +4093,7 @@
         "consecutive-event reduction",
         "calibration reference period"
       ],
-      "version": "2026.10.1"
+      "version": "2026.12.1"
     }
   ],
   "schema_version": "1.0"

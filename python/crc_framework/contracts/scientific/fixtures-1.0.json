@@ -484,9 +484,9 @@
     {
       "document": {
         "id": "crc:freeze_thaw_cycles",
-        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+        "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
         "schema_version": "2.0",
-        "version": "2026.10.1"
+        "version": "2026.12.1"
       },
       "name": "reference-FREEZE_THAW_CYCLES",
       "schema": "https://climateriskcommons.org/schemas/impact-reference-2.0.schema.json",
@@ -495,9 +495,9 @@
     {
       "document": {
         "id": "crc:frost_days",
-        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+        "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
         "schema_version": "2.0",
-        "version": "2026.10.1"
+        "version": "2026.12.1"
       },
       "name": "reference-FROST_DAYS",
       "schema": "https://climateriskcommons.org/schemas/impact-reference-2.0.schema.json",
@@ -506,9 +506,9 @@
     {
       "document": {
         "id": "crc:maximum_daily_precipitation",
-        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+        "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
         "schema_version": "2.0",
-        "version": "2026.10.1"
+        "version": "2026.12.1"
       },
       "name": "reference-MAXIMUM_DAILY_PRECIPITATION",
       "schema": "https://climateriskcommons.org/schemas/impact-reference-2.0.schema.json",
@@ -517,9 +517,9 @@
     {
       "document": {
         "id": "crc:cyclone",
-        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+        "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
         "schema_version": "2.0",
-        "version": "2026.10.1"
+        "version": "2026.12.1"
       },
       "name": "reference-CYCLONE",
       "schema": "https://climateriskcommons.org/schemas/impact-reference-2.0.schema.json",
@@ -528,9 +528,9 @@
     {
       "document": {
         "id": "crc:maximum_daily_wind_speed",
-        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+        "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
         "schema_version": "2.0",
-        "version": "2026.10.1"
+        "version": "2026.12.1"
       },
       "name": "reference-MAXIMUM_DAILY_WIND_SPEED",
       "schema": "https://climateriskcommons.org/schemas/impact-reference-2.0.schema.json",
@@ -539,9 +539,9 @@
     {
       "document": {
         "id": "crc:fire_weather_index",
-        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+        "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
         "schema_version": "2.0",
-        "version": "2026.10.1"
+        "version": "2026.12.1"
       },
       "name": "reference-FIRE_WEATHER_INDEX",
       "schema": "https://climateriskcommons.org/schemas/impact-reference-2.0.schema.json",
@@ -550,9 +550,9 @@
     {
       "document": {
         "id": "crc:hot_days",
-        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+        "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
         "schema_version": "2.0",
-        "version": "2026.10.1"
+        "version": "2026.12.1"
       },
       "name": "reference-HOT_DAYS",
       "schema": "https://climateriskcommons.org/schemas/impact-reference-2.0.schema.json",
@@ -561,9 +561,9 @@
     {
       "document": {
         "id": "crc:coastal_flood",
-        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+        "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
         "schema_version": "2.0",
-        "version": "2026.10.1"
+        "version": "2026.12.1"
       },
       "name": "reference-COASTAL_FLOOD",
       "schema": "https://climateriskcommons.org/schemas/impact-reference-2.0.schema.json",
@@ -572,9 +572,9 @@
     {
       "document": {
         "id": "crc:river_flood",
-        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+        "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
         "schema_version": "2.0",
-        "version": "2026.10.1"
+        "version": "2026.12.1"
       },
       "name": "reference-RIVER_FLOOD",
       "schema": "https://climateriskcommons.org/schemas/impact-reference-2.0.schema.json",
@@ -583,9 +583,9 @@
     {
       "document": {
         "id": "crc:inundation",
-        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+        "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
         "schema_version": "2.0",
-        "version": "2026.10.1"
+        "version": "2026.12.1"
       },
       "name": "reference-INUNDATION",
       "schema": "https://climateriskcommons.org/schemas/impact-reference-2.0.schema.json",
@@ -594,9 +594,9 @@
     {
       "document": {
         "id": "crc:standardized_precipitation_evapotranspiration_index",
-        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+        "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
         "schema_version": "2.0",
-        "version": "2026.10.1"
+        "version": "2026.12.1"
       },
       "name": "reference-STANDARDIZED_PRECIPITATION_EVAPOTRANSPIRATION_INDEX",
       "schema": "https://climateriskcommons.org/schemas/impact-reference-2.0.schema.json",
@@ -605,9 +605,9 @@
     {
       "document": {
         "id": "crc:cooling_degree_days",
-        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+        "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
         "schema_version": "2.0",
-        "version": "2026.10.1"
+        "version": "2026.12.1"
       },
       "name": "reference-COOLING_DEGREE_DAYS",
       "schema": "https://climateriskcommons.org/schemas/impact-reference-2.0.schema.json",
@@ -616,9 +616,9 @@
     {
       "document": {
         "id": "crc:cooling_degree_days_crop_yield",
-        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+        "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
         "schema_version": "2.0",
-        "version": "2026.10.1"
+        "version": "2026.12.1"
       },
       "name": "reference-COOLING_DEGREE_DAYS_CROP_YIELD",
       "schema": "https://climateriskcommons.org/schemas/impact-reference-2.0.schema.json",
@@ -627,9 +627,9 @@
     {
       "document": {
         "id": "crc:consecutive_dry_days",
-        "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+        "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
         "schema_version": "2.0",
-        "version": "2026.10.1"
+        "version": "2026.12.1"
       },
       "name": "reference-CONSECUTIVE_DRY_DAYS",
       "schema": "https://climateriskcommons.org/schemas/impact-reference-2.0.schema.json",
@@ -766,9 +766,9 @@
           },
           "model": {
             "id": "crc:maximum_daily_precipitation",
-            "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+            "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
             "schema_version": "2.0",
-            "version": "2026.10.1"
+            "version": "2026.12.1"
           }
         },
         "schema_version": "2.0"
@@ -838,9 +838,9 @@
           },
           "model": {
             "id": "crc:inundation",
-            "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+            "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
             "schema_version": "2.0",
-            "version": "2026.10.1"
+            "version": "2026.12.1"
           }
         },
         "schema_version": "2.0"
@@ -893,9 +893,9 @@
           },
           "model": {
             "id": "crc:cooling_degree_days_crop_yield",
-            "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+            "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
             "schema_version": "2.0",
-            "version": "2026.10.1"
+            "version": "2026.12.1"
           }
         },
         "schema_version": "2.0"
@@ -948,9 +948,9 @@
           },
           "model": {
             "id": "crc:cooling_degree_days_crop_yield",
-            "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+            "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
             "schema_version": "2.0",
-            "version": "2026.10.1"
+            "version": "2026.12.1"
           }
         },
         "schema_version": "2.0"
@@ -963,9 +963,9 @@
     {
       "document": {
         "id": "crc:inundation",
-        "manifest_sha256": "4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+        "manifest_sha256": "50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
         "schema_version": "2.0",
-        "version": "2026.10.1"
+        "version": "2026.12.1"
       },
       "name": "reference-raw-digest",
       "schema": "https://climateriskcommons.org/schemas/impact-reference-2.0.schema.json",
@@ -1054,9 +1054,9 @@
           },
           "model": {
             "id": "crc:inundation",
-            "manifest_sha256": "sha256:4d1766b7cc617819c444ea7914ef609aecd0c7e27b798dac647a39867d30c827",
+            "manifest_sha256": "sha256:50a05e9a7cac6b8388cd39b08cd5d8886e9530a3ef14c76bc36f959b77c594f7",
             "schema_version": "2.0",
-            "version": "2026.10.1"
+            "version": "2026.12.1"
           }
         },
         "schema_version": "2.0"

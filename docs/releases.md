@@ -61,13 +61,16 @@ release. The JavaScript interface is unchanged.
   failed with `missing_table_key` in 1.2. Skew-normal fits can reach a lower
   error than in 1.2, so their parameters, and a selection that includes them,
   may differ.
-- **Saved built-in models:** the spei tables are part of the built-in model
-  manifest, so its digest changes for every built-in model. An
+- **Saved built-in models:** the spei tables changed, so the built-in models
+  move from version `2026.10.1` to `2026.12.1` with a new manifest digest. An
   `ImpactReference`, or an `Impact` resolved from one, saved with 1.2 no
-  longer reads and fails with `registry_unavailable`. Resolve the model again
-  with `Impact.builtin` and regenerate documents that embed it.
+  longer reads: it fails with `registry_unavailable` and names both versions.
+  Resolve the model again with `Impact.builtin` and regenerate documents that
+  embed it. Other built-in tables are unchanged, so the resolved functions
+  are the same apart from spei.
 - **Formats:** all artifact formats keep their versions. The scientific
-  contracts are regenerated for spei's country choices.
+  contracts are regenerated for spei's country choices and the built-in
+  models version.
 - **Rust:** the crate root of `crc-framework-core` no longer exports the 0.x
   weighted-average `compute_risk`, `compute_spanning_set`, `RiskResult`,
   `RiskAttribution` and `SpanningBranch`. Use `crc_framework_core::rank`, as

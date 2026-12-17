@@ -1225,6 +1225,21 @@ class ImpactReference:
             raise ImpactError(
                 "unknown_model", "/id", "unknown BuiltinImpact identity"
             ) from error
+        installed = _load(reference.to_json())
+        if document["version"] != installed["version"]:
+            raise ImpactError(
+                "registry_unavailable",
+                "/version",
+                f"built-in models version {document['version']!r} is not installed;"
+                f" this crc-framework has {installed['version']!r}. Resolve the"
+                " model again with Impact.builtin",
+            )
+        if document["manifest_sha256"] != installed["manifest_sha256"]:
+            raise ImpactError(
+                "registry_manifest_mismatch",
+                "/manifest_sha256",
+                "the pinned reference tables differ from the installed ones",
+            )
         if _dumps(document) != reference.to_json():
             raise ImpactError(
                 "registry_unavailable",
