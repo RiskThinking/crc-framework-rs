@@ -14,6 +14,13 @@ needed to resolve it. Resolution produces an ordinary context-free `Impact`.
 When a required reference table has no entry for the supplied context,
 resolution raises `ImpactError` with code `missing_table_key`.
 
+A built-in reference pins the built-in models version and the digest of their
+reference tables, and a resolved built-in `Impact` keeps that pin in its
+provenance. A release that changes any table moves to a new version, and
+documents pinned to an earlier one no longer read: resolve the model again with
+`Impact.builtin`. The version changes only with the tables, not with every
+framework release.
+
 ```python
 from crc_framework import Distribution, Impact, Ratio
 
