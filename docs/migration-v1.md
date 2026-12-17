@@ -436,11 +436,11 @@ each `upper_impact` by `weight / total_weight` before calling `compute_risk`.
 
 ### Rust: crate-root risk functions
 
-Through 1.2 (and the 1.3.0a1 to a4 prereleases) the crate root of
+Through 1.2 the crate root of
 `crc-framework-core` still exported the 0.x aggregation: `compute_risk`,
 `compute_spanning_set`, `RiskResult`, `RiskAttribution` and `SpanningBranch`. That `compute_risk` averaged factor
-impacts by `weight`, or by `1/n` when no weights were given. These exports are
-removed. Use `crc_framework_core::rank`, which sums impacts like Python's
+impacts by `weight`, or by `1/n` when no weights were given. 1.3 removes these
+exports. Use `crc_framework_core::rank`, which sums impacts like Python's
 `compute_risk`.
 
 | Crate root (0.x) | `crc_framework_core::rank` |

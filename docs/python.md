@@ -372,7 +372,7 @@ coefficient of variation `sqrt(exp(sigma^2) - 1)`, about 0.307 for
 one damage ratio per mean, in order, from the secondary stream that
 `simulate_annual_losses` uses with that seed and `secondary_stream`.
 `simulate_separate_peril_losses` gives each peril its own stream; pass
-`peril="flood"` to draw that peril's. Use it when a model
+`peril="river-flood"` to draw that peril's. Use it when a model
 outside the simulator, such as a basis-risk wedge between an index and a
 loss, needs the same damage noise. `to_json()` and `from_json()` record the
 model.
